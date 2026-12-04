@@ -1892,6 +1892,18 @@ function dsVal(ind, tier, k){
   return null;
 }
 
+/* v15 (Dec 3 2026): multiple floors (see v15_floors.py). A business with a team starts at a set multiple of its yearly
+   owner earnings: FLOOR_TIERS = [earnings at or above, multiple]. The whole range moves up together. */
+var FLOOR_TIERS = [[300000,2.5],[200000,2.0]], FLOOR_SKIP_TEAMS = ["solo"], FLOOR_SKIP_INDUSTRIES = ["salon", "restaurant"];
+function floorMult(sde, team, industry){
+  if (FLOOR_SKIP_TEAMS.indexOf(team) > -1 || FLOOR_SKIP_INDUSTRIES.indexOf(industry) > -1) return 0;
+  for (var i = 0; i < FLOOR_TIERS.length; i++) if (sde >= FLOOR_TIERS[i][0]) return FLOOR_TIERS[i][1];
+  return 0;
+}
+function floorLabel(m){ return "Our starting point for a business with a team and earnings at this level: {m} yearly earnings".replace("{m}", fx(m)); }
+function floorPct(k){ return Math.round((k - 1) * 100); }
+function ceilNice(v){ var step = v < 1e5 ? 5e3 : v < 1e6 ? 1e4 : v < 1e7 ? 5e4 : 1e5; return Math.ceil(v / step - 1e-9) * step; }
+
 /* ================= ESTIMATE ================= */
 function estimate(a){
   var ind = IND[a.industry];
@@ -1946,7 +1958,15 @@ function estimate(a){
   }
   var f = 1; r.adj.forEach(function(x){ f *= x.f; });
 
+  r.floorM = a.noFloor ? 0 : floorMult(sde, a.team, a.industry);   // v15
+  if (r.floorM && roundNice(lo * f) < r.floorM * sde) {   // judged on the rounded low end, the number the owner sees
+    var fk = Math.max(1, r.floorM * sde / (lo * f));
+    r.floor = {m:r.floorM, k:fk, lo:roundNice(lo * f), hi:roundNice(hi * f)};   // the model's range before the floor, for the team's Notes
+    if (floorPct(fk) >= 1) r.adj.push({label:floorLabel(r.floorM), f:fk, floor:true});
+    f *= fk;
+  }
   r.lo = roundNice(lo * f); r.mid = roundNice(mid * f); r.hi = roundNice(hi * f);
+  if (r.floorM && r.lo < r.floorM * sde) r.lo = ceilNice(r.floorM * sde);
   r.ok = true;
 
   if (a.net < 0) r.notes.push({text:"The business shows a loss on paper, but what it pays you counts as earnings to a buyer. That is why there is still a value here."});
@@ -2302,6 +2322,7 @@ function buildPayload(a, r, leadId){
     "Property: owner also owns the building or land | Value: " + (pp.known ? pp.label + " (" + (pp.src ? pp.src.label : "source not given") + "; " + money(pp.mid) + " midpoint)" : "not sure")
       + (pp.known && r.ok ? " | Business mid + property: about " + money(r.mid + pp.mid) + ", before any rent adjustment" : ""),
     "Rent check: real estate is NOT in the estimate shown. If the business pays the owner little or no rent, SDE above is overstated; ask on the first call.");
+  if (r.ok && r.floor) lines.splice(6, 0, "Floor applied: " + fx(r.floor.m).replace("×", "x") + " owner earnings (model range before the floor: " + money(r.floor.lo) + " – " + money(r.floor.hi) + ")");   // v15
   var tr = Object.keys(TRACK).map(function(k){ return k + "=" + TRACK[k]; }).join(" ");
   if (tr) lines.push("Tracking: " + tr);
   return {
@@ -2504,10 +2525,16 @@ function refineCompute(){
   }
   $("rfErr").hidden = true;
   var rawFac = fac; fac = clamp(fac, REFINE_MIN, REFINE_MAX);
-  var a2 = {}; Object.keys(a).forEach(function(k){ a2[k] = a[k]; }); a2.addbacks = add;
+  var a2 = {}; Object.keys(a).forEach(function(k){ a2[k] = a[k]; }); a2.addbacks = add; a2.noFloor = true;   // v15: floor applied below
   var r2 = estimate(a2);
   var out = {ans:ans, items:items, add:add, fac:fac, rawFac:rawFac, r2:r2, ok:r2.ok};
   if (r2.ok) { out.lo = roundNice(r2.lo * fac); out.mid = roundNice(r2.mid * fac); out.hi = roundNice(r2.hi * fac); }
+  var fm2 = (r2.ok && true) ? floorMult(r2.sde, a2.team, a2.industry) : 0;   // v15
+  if (fm2 && out.lo < fm2 * r2.sde) {
+    var fk2 = Math.max(1, fm2 * r2.sde / (r2.lo * fac));
+    out.floor = {m:fm2, k:fk2, lo:out.lo, hi:out.hi};
+    out.lo = ceilNice(fm2 * r2.sde); out.mid = roundNice(r2.mid * fac * fk2); out.hi = roundNice(r2.hi * fac * fk2);
+  }
   // The three things: the weakest answers first (biggest discount), then add-back documentation, then notes, then strengths to protect.
   var fixes = items.filter(function(x){ return x.f < 1 && x.tip; }).sort(function(p, q){ return p.f - q.f; });
   var notes = items.filter(function(x){ return x.f === 1 && x.tip; });
@@ -2548,6 +2575,7 @@ function refineRender(o){
     adj.appendChild(li);
   });
   if (o.rawFac !== o.fac) { var lc = el("li"); lc.appendChild(el("span", null, "Combined adjustments are limited to " + (o.fac < 1 ? "−" : "+") + Math.round(Math.abs(o.fac - 1) * 100) + "% in this estimate")); lc.appendChild(el("span", "pill", "cap")); adj.appendChild(lc); }
+  if (o.floor && floorPct(o.floor.k) >= 1) { var lf = el("li"); lf.appendChild(el("span", null, floorLabel(o.floor.m))); lf.appendChild(el("span", "pill up", "+" + floorPct(o.floor.k) + "%")); adj.appendChild(lf); }   // v15: after the nine answers and the cap
   var ol = $("rfThree"); ol.innerHTML = "";
   o.three.forEach(function(x){ var li = el("li"); li.appendChild(el("b", null, x.t)); li.appendChild(document.createTextNode(x.tip)); ol.appendChild(li); });
   var cta = $("rfCta"); cta.innerHTML = "";
@@ -2571,6 +2599,7 @@ function refinePayload(o){
   o.items.forEach(function(x){ lines.push("- " + x.q.replace(/\?$/, "") + ": " + x.a + " (" + (x.f === 1 ? "no change" : (x.f > 1 ? "+" : "−") + Math.round(Math.abs(x.f - 1) * 100) + "%") + ")"); });
   lines.push("- Add-backs (owner estimate): " + money(o.add) + (o.ok ? " | refined SDE " + money(r2.sde) : ""));
   lines.push(o.ok ? "Refined estimate: " + money(o.lo) + " – " + money(o.hi) + " (mid " + money(o.mid) + "; was " + (r.ok ? money(r.lo) + " – " + money(r.hi) : "no range") + ")" : "Refined estimate: none (earnings still not positive)");
+  if (o.ok && o.floor) lines.push("Floor applied: " + fx(o.floor.m).replace("×", "x") + " owner earnings (refined range before the floor: " + money(o.floor.lo) + " – " + money(o.floor.hi) + ")");   // v15
   lines.push("Three things: " + o.three.map(function(x){ return x.t; }).join(" | "));
   return {
     refine:1, lead_id:LAST.leadId, email:a.email, fname:a.fname, page:PAGE_PATH,
@@ -2581,7 +2610,7 @@ function refinePayload(o){
          prevLo:r.ok ? r.lo : 0, prevHi:r.ok ? r.hi : 0, prevMid:r.ok ? r.mid : 0,
          methods:(r2.methods || []).map(function(x){ return {name:x.name, value:roundNice(x.value), how:x.how}; }),
          adj:(r2.adj || []).map(function(x){ return {label:x.label, pct:Math.round((x.f - 1) * 100)}; }),
-         refine:o.items.map(function(x){ return {label:x.adj, pct:Math.round((x.f - 1) * 100)}; }),
+         refine:o.items.map(function(x){ return {label:x.adj, pct:Math.round((x.f - 1) * 100)}; }).concat(o.floor && floorPct(o.floor.k) >= 1 ? [{label:floorLabel(o.floor.m), pct:floorPct(o.floor.k)}] : []),
          three:o.three.map(function(x){ return {t:x.t, tip:x.tip}; }),
          notes:(r2.notes || []).map(function(n){ return n.text; })},
     elapsed:Date.now() - PAGE_LOADED
