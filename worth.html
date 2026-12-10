@@ -1014,8 +1014,9 @@ fbq('track','PageView');
               <p class="err" id="email-err"></p>
             </div>
             <div class="est-field">
-              <label class="lbl" for="phone">Phone <span class="opt">optional</span></label>
-              <input class="inp" id="phone" type="tel" autocomplete="tel" inputmode="tel">
+              <label class="lbl" for="phone">Phone <span class="opt" id="phoneOpt">optional</span></label>
+              <p class="hint" id="phone-hint" hidden>So we can go over your range with you by phone. No obligation.</p>
+              <input class="inp" id="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="phone-hint">
               <p class="err" id="phone-err"></p>
             </div>
             <div class="est-field">
@@ -1534,9 +1535,19 @@ function resetTs(){ tsToken = ""; if (window.turnstile && tsWidget !== null) { t
 function revFit(a){ return !(isFinite(a.revenue) && a.revenue < CALL_MIN_REVENUE); }
 function callFit(a){ return revFit(a) || propFit(a); }   // v14
 var qualifiedSeen = false;
+// v16: owners at this revenue and up are asked for a phone number on step 4.
+var PHONE_REQ_MIN_REV = 300000;
+function phoneReq(a){ return isFinite(a.revenue) && a.revenue >= PHONE_REQ_MIN_REV; }
+function phoneReqUi(a){
+  var on = phoneReq(a), ph = $("phone");
+  $("phoneOpt").hidden = on; $("phone-hint").hidden = !on;
+  if (on) ph.setAttribute("aria-required", "true"); else ph.removeAttribute("aria-required");
+  if (!on && !/\d/.test(ph.value)) setErr("phone", "");
+}
 function applyFit(){
   // v7 (Nov 3 2026): one path for everyone (report by email); fit owners also get the calendar on the result screen.
-  var fit = callFit(collect());
+  var a0 = collect(), fit = callFit(a0);
+  phoneReqUi(a0);
   $("reportMode").value = "email";
   if (fit && !qualifiedSeen) { qualifiedSeen = true; px("trackCustom", "EstimatorQualified"); }
 }
@@ -1717,7 +1728,8 @@ function validate(i){
     chk("name", a.name ? "" : "Enter your name.");
     chk("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(a.email) ? "" : "Enter a valid email address so we can reach you.");
     var digits = a.phone.replace(/\D/g, "");
-    chk("phone", a.sms && !digits ? "Enter a phone number to receive text messages." : digits && digits.length < 10 ? "Enter a 10-digit phone number, or leave this blank." : "");
+    var needPhone = phoneReq(a);
+    chk("phone", a.sms && !digits ? "Enter a phone number to receive text messages." : needPhone && !digits ? "Enter the best phone number to reach you." : digits && digits.length < 10 ? (needPhone ? "Enter a 10-digit phone number." : "Enter a 10-digit phone number, or leave this blank.") : "");
   }
   if (!ok && first) first.focus();
   return ok;
