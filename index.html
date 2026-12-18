@@ -989,6 +989,10 @@ fbq('track','PageView');
   .cred .cred-logo img[src^="/img/"]{width:auto;height:auto;max-width:min(100%,250px);max-height:58px}
   @media (max-width:1099px){.creds-grid{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}}
   @media (max-width:349px){.cred{padding-left:12px;padding-right:12px}}
+
+  /* ===== Dec 18 2026: five closing cards, three over two ===== */
+  @media (min-width:1001px){.closed-grid.n5{grid-template-columns:repeat(6,1fr)}.closed-grid.n5 .cl{grid-column:span 2}.closed-grid.n5 .cl:nth-child(4){grid-column:2 / span 2}}
+  @media (min-width:561px) and (max-width:1000px){.closed-grid.n5 .cl:nth-child(5){grid-column:1 / -1}}
   /* ===== v23: calculator styles shared with /estimate ===== */
   /* step 4 */
   .est .tl-chips{margin-bottom:0}
@@ -1471,7 +1475,7 @@ fbq('track','PageView');
 <div class="wrap stats-wrap">
   <div class="stats">
     <div class="stat">
-      <div class="stat-num"><span class="gold">$108M</span><span class="plus">+</span></div>
+      <div class="stat-num"><span class="gold">$111M</span><span class="plus">+</span></div>
       <div class="stat-label">In Transaction Value</div>
     </div>
     <div class="stat">
@@ -1540,12 +1544,12 @@ fbq('track','PageView');
       <h2>Closed quietly. Often for more than the local advice said.</h2>
       <p>Type and state only. Company names are never published, before or after a sale.</p>
     </div>
-    <div class="closed-grid mini">
+    <div class="closed-grid mini n5">
       <div class="cl">
         <span class="status sold">Closed</span>
         <h4>Mental Healthcare Practice</h4>
         <p class="cl-where">Colorado</p>
-        <p class="cl-price"><small>Sold for</small>$1,930,000</p>
+        <p class="cl-price"><small>Sold for</small>$1,600,000</p>
       </div>
       <div class="cl">
         <span class="status sold">Closed</span>
@@ -1564,7 +1568,15 @@ fbq('track','PageView');
         <span class="status sold">Closed</span>
         <h4>Full-Service Electrical Contractor</h4>
         <p class="cl-where">Texas</p>
-        <p class="cl-price"><small>Sold for</small>$3,200,000</p>
+        <p class="cl-call">The owner found the buyer. We represented the owner and assisted with the sale.</p>
+        <p class="cl-price"><small>Sold for</small>$2.75M</p>
+      </div>
+      <div class="cl">
+        <span class="status sold">Closed</span>
+        <h4>HVAC Contractor</h4>
+        <p class="cl-where">California</p>
+        <p class="cl-call">The owner found the buyer. We represented the owner and assisted with the sale.</p>
+        <p class="cl-price"><small>Sold for</small>$1.5M</p>
       </div>
     </div>
     <div class="row-cta">

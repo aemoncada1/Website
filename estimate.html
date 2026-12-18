@@ -648,7 +648,10 @@ fbq('track','PageView');
   .proof .wrap{max-width:980px}
   .proof h2{font-size:1.75rem;text-align:center;margin-bottom:8px}
   .proof .sub{text-align:center;font-family:var(--sans);font-size:.95rem;color:var(--ink-soft);max-width:620px;margin:0 auto 30px}
-  .proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .proof-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+  .proof-grid .pf{grid-column:span 2}
+  @media (min-width:941px){.proof-grid .pf:nth-child(4){grid-column:2 / span 2}}
+  @media (max-width:940px){.proof-grid .pf{grid-column:auto}}
   .pf{background:var(--white);border:1px solid var(--line-2);border-radius:var(--radius);padding:20px 18px 18px 22px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;display:flex;flex-direction:column}
   .pf::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy)}
   .pf small{font:700 .64rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink)}
@@ -814,7 +817,7 @@ fbq('track','PageView');
       <h1>What is your business <span class="accent">worth</span> today?</h1>
       <p class="offer"><b>Answer a few quick questions and see your value range on screen.</b> Then, if we&rsquo;re a fit, book a free 20-minute call with a senior M&amp;A advisor and receive a complimentary Broker&rsquo;s Opinion of Value report by email.</p>
       <p class="lp-arrow">&darr; Start below. About 90 seconds. &darr;</p>
-      <div class="lp-proofline"><span>$108M+ in closed deals</span><span>11 years advising owners</span><span>Confidential, never listed publicly</span></div>
+      <div class="lp-proofline"><span>$111M+ in closed deals</span><span>11 years advising owners</span><span>Confidential, never listed publicly</span></div>
     </div>
     <!-- VSL slot: set VSL_URL in build_landing.py once the video is recorded -->
   </div>
@@ -1150,13 +1153,14 @@ fbq('track','PageView');
 
 <section class="proof" id="proof">
   <div class="wrap">
-    <h2>Recent closings. None were listed publicly.</h2>
-    <p class="sub">Every buyer signed a confidentiality agreement before learning the company&rsquo;s name. Type and state only; we never publish a client&rsquo;s name.</p>
+    <h2>Recent closings, by type and state.</h2>
+    <p class="sub">We never publish a client&rsquo;s name, before or after a sale, and buyers we bring sign a confidentiality agreement before they learn it.</p>
     <div class="proof-grid">
       <div class="pf"><small>Closed</small><h4>Auto Repair Shop + Real Estate</h4><div class="where">Illinois</div><div class="price"><span class="was">A local advisor said <s>$750K</s> was the ceiling</span>$1,650,000</div></div>
-      <div class="pf"><small>Closed</small><h4>Mental Healthcare Practice</h4><div class="where">Colorado &middot; asking $1.8M</div><div class="price">$1,930,000</div></div>
+      <div class="pf"><small>Closed</small><h4>Mental Healthcare Practice</h4><div class="where">Colorado &middot; asking $1.8M</div><div class="price">$1,600,000</div></div>
       <div class="pf"><small>Closed</small><h4>Occupational &amp; Physical Therapy Practice</h4><div class="where">Texas &middot; regional, full-service</div><div class="price">$5,600,000</div></div>
-      <div class="pf"><small>Closed</small><h4>Full-Service Electrical Contractor</h4><div class="where">Texas</div><div class="price">$3,200,000</div></div>
+      <div class="pf"><small>Closed</small><h4>Full-Service Electrical Contractor</h4><div class="where">Texas &middot; the owner found the buyer, we assisted with the sale</div><div class="price">$2.75M</div></div>
+      <div class="pf"><small>Closed</small><h4>HVAC Contractor</h4><div class="where">California &middot; the owner found the buyer, we assisted with the sale</div><div class="price">$1.5M</div></div>
     </div>
     <blockquote class="fq">&ldquo;We would rather turn down a client than take on one we cannot help. But when we know we can make a difference, you can bet the house we are going to make it happen.&rdquo;<b>Investment Consulting USA</b></blockquote>
   </div>
