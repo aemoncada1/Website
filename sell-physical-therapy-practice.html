@@ -1291,7 +1291,7 @@ fbq('track','PageView');
 
           <div class="est-step" id="step4" role="group" aria-labelledby="s4h" data-name="Your estimate" hidden>
             <h2 id="s4h" tabindex="-1">Your range is ready.</h2>
-            <p class="step-sub strong" id="s4Lead">Enter your name and email to see your range on screen. Your Preliminary Value Report follows by email. Your answers stay confidential. We never sell or share them.</p>
+            <p class="step-sub strong" id="s4Lead">Enter your name<span id="leadPlain"> and email</span><span id="leadPhone" hidden>, email and phone number</span> to see your range on screen. Your Preliminary Value Report follows by email. Your answers stay confidential. We never sell or share them.</p>
             <div class="est-field">
               <label class="lbl" for="name">Your name</label>
               <input class="inp" id="name" type="text" autocomplete="name">
@@ -2063,7 +2063,7 @@ var PHONE_REQ_MIN_REV = 300000;
 function phoneReq(a){ return isFinite(a.revenue) && a.revenue >= PHONE_REQ_MIN_REV; }
 function phoneReqUi(a){
   var on = phoneReq(a), ph = $("phone");
-  $("phoneOpt").hidden = on; $("phone-hint").hidden = !on;
+  $("phoneOpt").hidden = on; $("phone-hint").hidden = !on; $("leadPlain").hidden = on; $("leadPhone").hidden = !on;
   if (on) ph.setAttribute("aria-required", "true"); else ph.removeAttribute("aria-required");
   if (!on && !/\d/.test(ph.value)) setErr("phone", "");
 }
