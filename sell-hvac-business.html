@@ -1071,6 +1071,12 @@ fbq('track','PageView');
   .est .r-notes .r-chg{margin-top:4px;color:var(--ink-soft)}
   .est .r-notes.has-cmp{margin-bottom:12px}
   @media (max-width:420px){.est .r-play{grid-template-columns:1fr}}
+  /* v18 (Dec 21 2026): the question under the email box */
+  .est .mail-ask{margin-top:10px;padding:12px 14px;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:var(--paper-2);font:400 1rem/1.5 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+  .est .mail-ask:empty{display:none}
+  .est .mail-ask p{margin:0}
+  .est .mail-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .est .mail-go .tl-chip{max-width:100%}
 
   /* v7 (Nov 3 2026): name + email before the range */
   .est #s4Lead{margin-top:0;padding-top:0;border-top:0}
@@ -1316,6 +1322,7 @@ fbq('track','PageView');
               <label class="lbl" for="email">Email</label>
               <input class="inp" id="email" type="email" autocomplete="email" inputmode="email">
               <p class="err" id="email-err"></p>
+              <div class="mail-ask" id="mailAsk" role="status"></div>
             </div>
             <div class="est-field">
               <label class="lbl" for="phone">Phone <span class="opt" id="phoneOpt">optional</span></label>
@@ -2344,6 +2351,121 @@ $("smsConsent").addEventListener("change", function(){ setErr("phone", ""); });
 function syncSms(){ var has = /\d/.test($("phone").value); $("smsWrap").hidden = !has; if (!has) $("smsConsent").checked = false; }
 $("phone").addEventListener("input", syncSms); syncSms();
 
+/* ================= v18 (Dec 21 2026): A MISTYPED EMAIL (see v18_mail.py) ================= */
+// Providers to compare with, most used first; then others that are fine as they are.
+var MAIL_TOP = "gmail.com yahoo.com hotmail.com outlook.com aol.com icloud.com comcast.net sbcglobal.net att.net verizon.net bellsouth.net msn.com live.com ameritech.net charter.net cox.net earthlink.net windstream.net centurylink.net optonline.net".split(" ");
+var MAIL_FINE = MAIL_TOP.concat("ymail.com mail.com email.com aim.com me.com mac.com gmx.com rocketmail.com googlemail.com frontier.com frontiernet.net frontier.net embarqmail.com swbell.net pacbell.net juno.com netzero.net proton.me protonmail.com".split(" "));
+var MAIL = {look:{}, keep:"", why:"", asked:"", go:false};
+function mailNow(){ return $("email").value.trim(); }
+function mailAt(v){ return v.slice(v.lastIndexOf("@") + 1).toLowerCase(); }
+function mailName(at){ return at.replace(/\.[^.]*$/, "").replace(/\.(com?|net)$/, ""); }   // gmail.com -> gmail
+function mailSlips(a, b){   // wrong, missing, extra or swapped letters between two names
+  var p = [], q = [], c, i, j;
+  for (j = 0; j <= b.length; j++) p[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    c = [i];
+    for (j = 1; j <= b.length; j++) {
+      c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) c[j] = Math.min(c[j], q[j - 2] + 1);
+    }
+    q = p; p = c;
+  }
+  return p[b.length];
+}
+function mailSort(n){ return n.charAt(0) + n.split("").sort().join(""); }   // the same letters in another order: icould, lookout is not outlook
+function mailGuess(at){   // 1. spelling: what the part after the @ was probably meant to be, or ""
+  var d = at.replace(/^www\./, "").replace(/[.,;:]+$/, "").replace(/\.{2,}/g, ".").replace(/\.(con|cmo|ocm|cim|vom|xom|comm|coom|ccom|cpm|clm)$/, ".com").replace(/\.(ner|nte|nett|nt)$/, ".net");
+  if (MAIL_FINE.indexOf(d) < 0 && /\.(com?|cm|om|net)$/.test(d)) {
+    for (var n = mailName(d), i = 0; i < MAIL_TOP.length; i++) {
+      var t = mailName(MAIL_TOP[i]);
+      if (n === t || (t.length > 4 && t !== "charter" && (mailSlips(n, t) < 2 || mailSort(n) === mailSort(t)))) return MAIL_TOP[i];
+    }
+  }
+  return d === at ? "" : d;
+}
+function mailNear(at){   // up to two providers it may have been; only for a domain that takes no email
+  var n = mailName(at);
+  return MAIL_TOP.map(function(t, i){ var m = mailName(t); return {t:t, i:i, k:mailSlips(n, m), max:m.length > 4 ? 2 : 1}; })
+    .filter(function(x){ return x.k <= x.max; }).sort(function(x, y){ return x.k - y.k || x.i - y.i; }).slice(0, 2)
+    .sort(function(x, y){ return x.i - y.i; }).map(function(x){ return x.t; });
+}
+function mailLook(at){   // 2. directory: does this domain take email? Google's public DNS gets the domain only
+  if (MAIL.look[at] || MAIL_FINE.indexOf(at) > -1 || mailGuess(at)) return;
+  MAIL.look[at] = "wait";
+  var done = function(s){ if (MAIL.look[at] === "wait") MAIL.look[at] = s; };
+  setTimeout(function(){ done("unknown"); }, 1500);
+  fetch("https://dns.google/resolve?type=MX&edns_client_subnet=0.0.0.0/0&name=" + encodeURIComponent(at), {credentials:"omit", referrerPolicy:"no-referrer"})
+    .then(function(res){ return res.json(); })
+    .then(function(o){
+      var mx = (o.Answer || []).some(function(x){ return x.type === 15 && !/^\d+ \.$/.test(x.data); });   // "0 ." means it takes none
+      done(o.Status === 3 || (o.Status === 0 && !mx) ? "none" : o.Status === 0 ? "ok" : "unknown");
+    }).catch(function(){ done("unknown"); });
+}
+function mailWait(at, then){ var iv = setInterval(function(){ if (MAIL.look[at] !== "wait") { clearInterval(iv); then(); } }, 40); }
+function mailDoubt(v){   // null, or {at, to:[the addresses it may have been], gone}
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || MAIL.keep === v.toLowerCase()) return null;
+  var at = mailAt(v), who = v.slice(0, v.lastIndexOf("@") + 1), g = mailGuess(at);
+  if (g) return {at:at, to:[who + g], gone:false};
+  return MAIL.look[at] === "none" ? {at:at, to:mailNear(at).map(function(d){ return who + d; }), gone:true} : null;
+}
+function mailKeep(d){   // the owner says it is right: never asked again, and the team gets one line
+  MAIL.keep = mailNow().toLowerCase();
+  MAIL.why = d.gone ? d.at + " does not seem to take email" : "the page asked if " + d.at + " should be " + mailAt(d.to[0]);
+  if (window.gtag) { try { window.gtag("event", "EstimatorEmailKept", {}); } catch (e) {} }
+}
+function mailNote(a){ return MAIL.keep && MAIL.keep === a.email.toLowerCase() ? "Email check: " + MAIL.why + ", and the owner kept it. Confirm the address by phone." : ""; }
+function mailAsk(d){   // the question under the email box; null clears it
+  var box = $("mailAsk"), inp = $("email"); box.textContent = "";
+  if (!d) { inp.removeAttribute("aria-describedby"); return; }
+  inp.setAttribute("aria-describedby", "mailQ");
+  var p = el("p"), row = el("div", "mail-go"), one = d.to.length === 1, add = function(label, main, fn){
+    var b = el("button", "tl-chip" + (main ? " on" : ""), label); b.type = "button"; b.addEventListener("click", fn); row.appendChild(b);
+  };
+  p.id = "mailQ"; row.setAttribute("role", "group"); row.setAttribute("aria-labelledby", "mailQ");
+  if (d.gone) { p.appendChild(document.createTextNode("We can’t find an email service at ")); p.appendChild(el("strong", null, d.at)); p.appendChild(document.createTextNode(d.to.length ? ". " : ". Please check the spelling, so your report reaches you.")); }
+  if (one) { p.appendChild(document.createTextNode("Did you mean ")); p.appendChild(el("strong", null, d.to[0])); p.appendChild(document.createTextNode("?")); }
+  else if (d.to.length) p.appendChild(document.createTextNode("Did you mean one of these?"));
+  d.to.forEach(function(to){
+    add(one ? "Yes, fix it" : to, true, function(){
+      var go = MAIL.go; inp.value = to; setErr("email", ""); MAIL.go = false; mailAsk(null);
+      if (window.gtag) { try { window.gtag("event", "EstimatorEmailFixed", {}); } catch (e) {} }
+      if (go) mailSend(); else $("mailAsk").appendChild(el("p", null, "Changed to " + to + "."));
+    });
+  });
+  add(d.to.length ? "No, keep mine" : "It’s right, keep it", false, function(){
+    var go = MAIL.go; mailKeep(d); MAIL.go = false; mailAsk(null);
+    if (go) mailSend();
+  });
+  box.appendChild(p); box.appendChild(row);
+}
+function mailSend(){   // the last button: ask once if the address looks mistyped, then send
+  var v = mailNow(), k = v.toLowerCase(), at = mailAt(v), btn = $("submitBtn"), label = btn.textContent, d;
+  if (!validate(3) || (playing() && prevLead(collect()))) { submitNow(); return; }   // other answers first; or the email is already on file
+  mailLook(at);
+  if (MAIL.look[at] === "wait") {
+    btn.disabled = true; btn.textContent = "One moment…";
+    mailWait(at, function(){ btn.disabled = false; btn.textContent = label; mailSend(); });
+    return;
+  }
+  d = mailDoubt(v);
+  if (d && MAIL.asked !== k) {
+    MAIL.asked = k; MAIL.go = true; mailAsk(d);
+    var to = d.to.length ? $("mailAsk").querySelector("button") : $("email");
+    try { to.focus({preventScroll:true}); } catch (e) { to.focus(); }
+    $("email").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"center"});
+    return;
+  }
+  if (d) { mailKeep(d); mailAsk(null); }   // asked, and the button was pressed again
+  MAIL.go = false; submitNow();
+}
+$("email").addEventListener("input", function(){ MAIL.go = false; mailAsk(null); });
+$("email").addEventListener("change", function(){   // leaving the box, or filled in by the browser
+  var v = mailNow();   // spelling only; the directory is not asked before the button is pressed
+  setTimeout(function(){   // a moment later, so the question never moves a button under the owner's finger
+    if (mailNow() === v && cur === 3 && !MAIL.go && !form.hidden && document.activeElement !== $("email")) mailAsk(mailDoubt(v));
+  }, 300);
+});
+
 /* ================= SUBMIT ================= */
 function revBucket(v){ return v < 1e6 ? "Under $1M" : v < 5e6 ? "$1M – $5M" : v < 1e7 ? "$5M – $10M" : v < 2.5e7 ? "$10M – $25M" : "$25M+"; }
 
@@ -2370,6 +2492,7 @@ function buildPayload(a, r, leadId){
       + (pp.known && r.ok ? " | Business mid + property: about " + money(r.mid + pp.mid) + ", before any rent adjustment" : ""),
     "Rent check: real estate is NOT in the estimate shown. If the business pays the owner little or no rent, SDE above is overstated; ask on the first call.");
   if (r.ok && r.floor) lines.splice(6, 0, "Floor applied: " + fx(r.floor.m).replace("×", "x") + " owner earnings (model range before the floor: " + money(r.floor.lo) + " – " + money(r.floor.hi) + ")");   // v15
+  var mn = mailNote(a); if (mn) lines.push(mn);   // v18
   var tr = Object.keys(TRACK).map(function(k){ return k + "=" + TRACK[k]; }).join(" ");
   if (tr) lines.push("Tracking: " + tr);
   return {
@@ -2433,7 +2556,7 @@ function submitNow(){
     .catch(function(){ px("trackCustom", "EstimatorSendFailed", {ts:payload.ts_status, net:1}); renderResult(a, r, !prev, prev ? {ok:false} : null); })
     .then(function(){ btn.disabled = false; btn.textContent = label; resetTs(); if (retry) { PLAY.noPrev = true; show(3); submitNow(); } });
 }
-form.addEventListener("submit", function(e){ e.preventDefault(); if (cur < 3) next(); else submitNow(); });
+form.addEventListener("submit", function(e){ e.preventDefault(); if (cur < 3) next(); else mailSend(); });
 
 /* ================= RESULT ================= */
 function row(dl, label, value, cls){
