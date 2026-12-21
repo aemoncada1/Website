@@ -1058,6 +1058,19 @@ fbq('track','PageView');
   .est .refined .r-ok{margin:16px 0 0}
   .est .refined .r-src{margin-top:16px}
   .est .r-block[hidden],.est .r-teaser[hidden]{display:none !important}
+  /* v17 (Dec 21 2026): play with the numbers */
+  .est .r-play{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+  .est .r-play .est-btn{width:100%;min-height:50px;padding:10px 12px;background:var(--white);font-size:1rem}
+  .est .r-teaser .r-play-note{margin-top:10px;font-size:.9rem}
+  .est .refined .r-play{margin-top:18px}
+  .est .play-note{margin:0 0 14px;padding:10px 14px;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;background:var(--paper-2);font:400 .95rem/1.5 var(--sans);color:var(--ink)}
+  .est .play-note[hidden],.est #playLead[hidden],.est #s4Lead[hidden]{display:none}
+  .est #playLead{margin-top:0;padding-top:0;border-top:0}
+  .est .r-notes .r-cmp{border-left:3px solid var(--gold)}
+  .est .r-notes .r-cmp span{display:block}
+  .est .r-notes .r-chg{margin-top:4px;color:var(--ink-soft)}
+  .est .r-notes.has-cmp{margin-bottom:12px}
+  @media (max-width:420px){.est .r-play{grid-template-columns:1fr}}
 
   /* v7 (Nov 3 2026): name + email before the range */
   .est #s4Lead{margin-top:0;padding-top:0;border-top:0}
@@ -1158,6 +1171,7 @@ fbq('track','PageView');
             <p class="prog-text" id="progText" aria-live="polite">Step 1 of 4 &middot; About 90 seconds</p>
             <div class="prog-bar" id="progBar" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
           </div>
+          <p class="play-note" id="playNote" hidden>Your first numbers are saved. Change anything and see the new range. <button type="button" class="linkish inline" id="playBack">Back to my range</button></p>
           <p class="est-resume" id="estResume" hidden>Welcome back. Your answers are saved on this device only. <button type="button" class="linkish" id="estRestart">Start over</button></p>
 
           <div class="est-step" id="step1" role="group" aria-labelledby="s1h" data-name="Your business">
@@ -1291,6 +1305,7 @@ fbq('track','PageView');
 
           <div class="est-step" id="step4" role="group" aria-labelledby="s4h" data-name="Your estimate" hidden>
             <h2 id="s4h" tabindex="-1">Your range is ready.</h2>
+            <p class="step-sub strong" id="playLead" hidden>Add your phone number to see this range. Your name and email are already filled in. Your answers stay confidential. We never sell or share them.</p>
             <p class="step-sub strong" id="s4Lead">Enter your name<span id="leadPlain"> and email</span><span id="leadPhone" hidden>, email and phone number</span> to see your range on screen. Your Preliminary Value Report follows by email. Your answers stay confidential. We never sell or share them.</p>
             <div class="est-field">
               <label class="lbl" for="name">Your name</label>
@@ -1369,7 +1384,12 @@ fbq('track','PageView');
           </div>
 
           <div class="r-teaser" id="rTeaser">
-            <p>This is a high-level range from four answers. <span id="teaserWhat">Recurring revenue, customer concentration, how much depends on you and your add-backs</span> can move it 20 to 40 percent either way. <button type="button" class="linkish inline" id="refineOpen">Refine my estimate (about 3 minutes)</button></p>
+            <p>This is a high-level range from four answers. <span id="teaserWhat">Recurring revenue, customer concentration, how much depends on you and your add-backs</span> can move it 20 to 40 percent either way.</p>
+            <div class="r-play">
+              <button type="button" class="est-btn est-back" id="refineOpen">Refine my estimate</button>
+              <button type="button" class="est-btn est-back" id="tryOther">Try other numbers</button>
+            </div>
+            <p class="r-play-note" id="playTip">Try as many versions as you like. They all stay in one confidential file, and nothing gets listed.</p>
           </div>
 
           <div class="r-block" id="rHow">
@@ -1430,7 +1450,10 @@ fbq('track','PageView');
             <p class="r-ok" id="rfSaved" hidden></p>
             <div class="r-cta rf-cta" id="rfCta"></div>
             <p class="r-src">The refined range applies typical buyer and lender adjustments to your answers. It is still a general estimate, not an appraisal; the complimentary Broker&rsquo;s Opinion of Value is prepared by a senior advisor after your call.</p>
-            <button type="button" class="linkish" id="refineEdit">Change my refine answers</button>
+            <div class="r-play">
+              <button type="button" class="est-btn est-back" id="refineEdit">Change an answer</button>
+              <button type="button" class="est-btn est-back" id="tryOther2">Try other numbers</button>
+            </div>
           </div>
 
           <div class="r-next" id="rNext">
@@ -2078,7 +2101,11 @@ function applyFit(){
 function show(i, focus){
   cur = i;
   steps.forEach(function(s, k){ s.hidden = k !== i; });
-  $("progText").textContent = "Step " + (i + 1) + " of 4 · " + steps[i].getAttribute("data-name");
+  var pl = playing() && !!prevLead(collect());   // v17: another try in the same file (another business is a new lead)
+  $("progText").textContent = "Step " + (i + 1) + (pl && i < 3 ? " of 3 · " : " of 4 · ") + steps[i].getAttribute("data-name");
+  $("playNote").hidden = !pl; $("playLead").hidden = !(pl && i === 3); $("s4Lead").hidden = pl && i === 3;
+  var pb = $("progBar"); pb.children[3].hidden = pl && i < 3; pb.style.gridTemplateColumns = pl && i < 3 ? "repeat(3,1fr)" : "";
+  if (i === 2) steps[2].querySelector("[data-next]").textContent = pl ? "See my new range" : "Continue";
   Array.prototype.forEach.call($("progBar").children, function(b, k){ b.className = k <= i ? "on" : ""; });
   if (i >= 2 && LIVE && TURNSTILE_SITEKEY) renderTs();
   if (i === 3) {
@@ -2262,6 +2289,10 @@ function next(){
   if (!validate(cur)) return;
   if (cur === 0 && !started) { started = true; px("trackCustom", "EstimatorStart"); }
   if (cur === 1 && !sizeSeen) { sizeSeen = true; px("trackCustom", "EstimatorSize"); }   // v10: step 2 passed
+  if (cur === 2 && playing() && prevLead(collect())) {   // v17: contact details are on file; step 4 only if sales moved to where a phone number is needed
+    var c = collect(); if (phoneReq(c) && !/\d/.test(c.phone)) show(3); else submitNow();
+    return;
+  }
   if (cur === 2) px("trackCustom", "EstimatorFinancials");
   if (cur < 3) show(cur + 1);
 }
@@ -2364,17 +2395,22 @@ function submitNow(){
   var err = $("formErr"); err.hidden = true;
   for (var i = 0; i < 4; i++) { if (!validate(i)) { if (i !== cur) { show(i); validate(i); } return; } }
   var a = collect(), r = estimate(a);
-  var leadId = LAST.leadId = "vc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  var prev = prevLead(a), leadId = "vc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);   // v17: prev = this owner's earlier lead
+  LAST.leadId = prev || leadId;
   if (!callFit(a)) $("reportMode").value = "email";
   var payload = buildPayload(a, r, leadId);
+  if (prev) {
+    payload.prev_id = prev; payload.rerun = playText(a, r);
+    if (callFit(a) && !qualifiedSeen) { qualifiedSeen = true; px("trackCustom", "EstimatorQualified"); }   // step 4 is skipped, so count it here (once per page, as before)
+  }
 
   if (!LIVE) {
     var shown = {}; Object.keys(payload).forEach(function(k){ if (k !== "cf-turnstile-response" && k !== "company") shown[k] = payload[k]; });
     if ($("payloadOut")) $("payloadOut").textContent = JSON.stringify(shown, null, 2);
-    saveSession(a, leadId); progDone(); renderResult(a, r, false);
+    playSaved(a, r, prev || leadId, !!prev, prev); renderResult(a, r, false, prev ? {ok:true, emailed:false, mailed:true} : null);
     return;
   }
-  if (TURNSTILE_SITEKEY && !tsToken && !tsFallback) {
+  if (!prev && TURNSTILE_SITEKEY && !tsToken && !tsFallback) {
     // v19: never leave the owner stuck. Wait up to 8 s for Turnstile, then send anyway.
     if (!blockedFired) { blockedFired = true; px("trackCustom", "EstimatorBlocked", {reason:"turnstile"}); }
     err.textContent = "One moment. Finishing the security check…"; err.hidden = false;
@@ -2385,19 +2421,21 @@ function submitNow(){
     }, 500);
     return;
   }
-  var btn = $("submitBtn"), label = btn.textContent;
-  btn.disabled = true; btn.textContent = "Calculating your range…";
+  var btn = cur === 2 ? steps[2].querySelector("[data-next]") : $("submitBtn"), label = btn.textContent, retry = false;
+  btn.disabled = true; btn.textContent = prev ? "Calculating your new range…" : "Calculating your range…";
   fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify(payload)})
     .then(function(res){ return res.json().catch(function(){ return {ok:res.ok}; }); })
     .then(function(out){
-      var saved = !!(out && out.ok);
-      if (saved) { saveSession(a, leadId); progDone(); }
-      if (saved) { px("track", "Lead", {content_name:"Business value estimate"}, {eventID:leadId}); px("trackCustom", $("reportMode").value === "email" ? "ReportByEmail" : "BookCallIntent"); }
+      var saved = !!(out && out.ok), redo = saved && !!out.rerun;
+      if (prev && !saved && out && out.unknown) { retry = true; return; }   // the bridge no longer has the earlier try: send this one as a new lead, with the captcha
+      if (saved) playSaved(a, r, redo && prev ? prev : leadId, redo, prev);
+      if (redo) { if (window.gtag) { try { window.gtag("event", "EstimatorRerun", {}); } catch (e) {} } }
+      else if (saved) { px("track", "Lead", {content_name:"Business value estimate"}, {eventID:leadId}); px("trackCustom", $("reportMode").value === "email" ? "ReportByEmail" : "BookCallIntent"); }
       else px("trackCustom", "EstimatorSendFailed", {ts:payload.ts_status});
-      renderResult(a, r, !saved);
+      renderResult(a, r, !saved && !prev, redo || (prev && !saved) ? {ok:saved, emailed:!!(out && out.emailed), mailed:!!(out && out.mailed), sent:!!(out && out.sent)} : null);
     })
-    .catch(function(){ px("trackCustom", "EstimatorSendFailed", {ts:payload.ts_status, net:1}); renderResult(a, r, true); })
-    .then(function(){ btn.disabled = false; btn.textContent = label; resetTs(); });
+    .catch(function(){ px("trackCustom", "EstimatorSendFailed", {ts:payload.ts_status, net:1}); renderResult(a, r, !prev, prev ? {ok:false} : null); })
+    .then(function(){ btn.disabled = false; btn.textContent = label; resetTs(); if (retry) { PLAY.noPrev = true; show(3); submitNow(); } });
 }
 form.addEventListener("submit", function(e){ e.preventDefault(); if (cur < 3) next(); else submitNow(); });
 
@@ -2405,11 +2443,12 @@ form.addEventListener("submit", function(e){ e.preventDefault(); if (cur < 3) ne
 function row(dl, label, value, cls){
   var d = el("div", cls); d.appendChild(el("dt", null, label)); d.appendChild(el("dd", null, value)); dl.appendChild(d);
 }
-function renderResult(a, r, sendFailed){
-  LAST.a = a; LAST.r = r; LAST.failed = !!sendFailed; refineReset(); callReset(a); propRender(r.prop, r.ok);
+function renderResult(a, r, sendFailed, again){   // again (v17): {ok, emailed, mailed, sent} when this is another try
+  LAST.a = a; LAST.r = r; LAST.failed = !!sendFailed; refineReset(again); callReset(a); propRender(r.prop, r.ok);
   $("rEyebrow").textContent = a.bizName ? "Estimated value · " + a.bizName : "Estimated value";
   var notes = $("rNotes"); notes.innerHTML = "";
   if (sendFailed) notes.appendChild(el("li", "alert", "We couldn’t save your details just now. To talk with an advisor, call (561) 765-2303."));
+  if (again) playNotes(notes, a, r, again);
 
   if (r.ok) {
     $("rRange").textContent = short(r.lo) + " – " + short(r.hi);
@@ -2454,7 +2493,8 @@ function renderResult(a, r, sendFailed){
   if (!r.ok) $("rSmallP").textContent = "Give us a call, or watch for an email from a senior advisor within one business day.";
   if (fit) result.insertBefore(rn, $("rHow")); else result.insertBefore(rn, $("rSmall"));
   if (!fit) { $("calEmbed").hidden = true; $("calAlt").hidden = true; }
-  if (!sendFailed && mode === "email") { req.textContent = r.ok ? "Your Preliminary Value Report is on its way to " + a.email + ". Check your inbox (and the promotions or spam folder) in the next few minutes." : "Saved. With these numbers there is no automatic report, so a senior advisor will email you at " + a.email + " within one business day."; req.hidden = false; }
+  if (again) playMsg(req, a, r, again);
+  else if (!sendFailed && mode === "email") { req.textContent = r.ok ? "Your Preliminary Value Report is on its way to " + a.email + ". Check your inbox (and the promotions or spam folder) in the next few minutes." : "Saved. With these numbers there is no automatic report, so a senior advisor will email you at " + a.email + " within one business day."; req.hidden = false; }
   else if (!sendFailed) { req.textContent = "Saved. Pick a time below and use the same email, so your advisor has your numbers. Or a senior advisor will reach out to you personally within one business day."; req.hidden = false; }
   else req.hidden = true;
   var cal = $("calEmbed");
@@ -2477,6 +2517,98 @@ var REFINE = {"trend":{"q":"Over the last three years, revenue has been","opts":
 var REFINE_ORDER = ["trend", "recurring", "concentration", "owner", "staff", "books", "years", "premises"];
 var REFINE_MIN = 0.65, REFINE_MAX = 1.35;
 var LAST = {};
+// ---- v17 (Dec 21 2026): play with the numbers, one file per owner (see v17_play.py) ----
+// Another try by an owner whose lead is already saved goes to the same file: no second lead, no second report email.
+var PLAY_HOURS = 6, PLAY = {first:null, again:false, noPrev:false, unsaved:""};
+var PLAY_TIP = $("playTip").textContent;
+function playing(){ return !!(LAST && LAST.leadId && !LAST.failed && LAST.a && PLAY && !PLAY.noPrev); }
+function playSession(){ try { return JSON.parse(localStorage.getItem("icusaEst") || "null"); } catch (e) { return null; } }
+function sameEmail(x, y){ x = String(x || "").trim().toLowerCase(); return !!x && x === String(y || "").trim().toLowerCase(); }
+function bizKey(b){ return String(b || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function sameFile(p, a){   // the same owner, and not clearly another business
+  var x = bizKey(p.bizName), y = bizKey(a.bizName);
+  return sameEmail(p.email, a.email) && (!x || !y || x === y);
+}
+function prevLead(a){   // the lead this try belongs to, or "" for a first run
+  if (PLAY.noPrev) return "";
+  if (playing()) return sameFile(LAST.a, a) ? LAST.leadId : "";
+  var s = playSession();
+  return s && s.leadId && s.a && sameFile(s.a, a) && Date.now() - s.t < PLAY_HOURS * 36e5 ? s.leadId : "";
+}
+function playBase(){   // the numbers to compare with: the first run on this page, or the last one saved on this device
+  if (!PLAY.first) { var s = playSession(); try { if (s && s.a) PLAY.first = {a:s.a, r:estimate(s.a), back:true}; } catch (e) {} }
+  return PLAY.first;
+}
+function playDiff(p, a, r){   // what changed: [question, before, after]
+  var q = p.a, d = [], add = function(k, x, y){ if (x !== y) d.push([k, x, y]); };
+  var prop = function(z){ var o = propInfo(z); return !o ? "not owned" : o.known ? "owned, " + o.label : "owned, value not sure"; };
+  if (bizKey(q.bizName) !== bizKey(a.bizName)) add("Business name", q.bizName || "not given", a.bizName || "not given");
+  add("Business type", p.r.ind.label, r.ind.label);
+  add("State", STATE_NAME[q.state] || q.state, STATE_NAME[a.state] || a.state);
+  add("Team", (TEAM[q.team] || {}).label, TEAM[a.team].label);
+  add("Yearly sales", revLabel(q), revLabel(a));
+  add("Profit", netLabel(q), netLabel(a));
+  add("Owner’s pay", ownLabel(q), ownLabel(a));   // not "Owner pay:", which the automatic first email looks for in Notes
+  add("Building", prop(q), prop(a));
+  return d;
+}
+function playLine(d){ return d[0] + ": " + d[2] + " (was " + d[1] + ")"; }
+function playText(a, r){   // one line for the team; the bridge adds the time and the number of the try ("" = the bridge writes its own)
+  var p = playBase(), ch; if (!p) return "";
+  ch = playDiff(p, a, r);
+  return (r.ok ? money(r.lo) + " – " + money(r.hi) + " (mid " + money(r.mid) + ")" : "no range (net income + owner pay is not positive)")
+    + " | " + (ch.length ? "changed since the " + (p.back ? "last" : "first") + " run: " + ch.map(playLine).join("; ") : "same answers as the " + (p.back ? "last" : "first") + " run");
+}
+function playSaved(a, r, id, redo, prev){   // a run was saved: a new file, or one more try in the same one
+  if (!redo) PLAY.first = {a:a, r:r};
+  else if (!prev) PLAY.first = null;   // the bridge knew the email from another page or device: nothing here to compare with
+  PLAY.again = redo; PLAY.noPrev = false; PLAY.unsaved = ""; LAST.leadId = id;
+  saveSession(a, id); progDone();
+}
+function playNotes(ul, a, r, again){   // on the result screen: how this try compares, and what changed
+  PLAY.again = true;
+  if (!again.ok) PLAY.unsaved = playText(a, r);   // Refine still works on this range, and then carries its numbers to the file
+  if (!again.ok) ul.appendChild(el("li", "alert", "We couldn’t save this version just now. Your earlier one is saved."));
+  var p = PLAY.first; if (!p) { if (again.ok) PLAY.first = {a:a, r:r, back:true}; return; }
+  var ch = playDiff(p, a, r), was = "Your " + (p.back ? "earlier" : "first"), t;
+  if (!ch.length) t = "Same answers as your " + (p.back ? "earlier" : "first") + " run, so the range is the same.";
+  else if (p.r.ok && r.ok) {
+    var pc = Math.round((r.mid / p.r.mid - 1) * 100);
+    t = was + " range was " + short(p.r.lo) + " – " + short(p.r.hi) + ". This one is " + (pc ? Math.abs(pc) + "% " + (pc > 0 ? "higher" : "lower") : "about the same") + " at the midpoint.";
+  } else if (r.ok) t = was + " answers had no range. These do.";
+  else if (p.r.ok) t = was + " range was " + short(p.r.lo) + " – " + short(p.r.hi) + ". These answers have no earnings-based range.";
+  var li = el("li", "r-cmp"); if (t) li.appendChild(el("span", null, t));
+  ch.forEach(function(d){ li.appendChild(el("span", "r-chg", playLine(d))); });
+  ul.appendChild(li); ul.classList.add("has-cmp");
+}
+function playMsg(req, a, r, again){   // the "saved" line under the range of another try
+  req.hidden = !again.ok; if (req.hidden) return;
+  if (again.emailed) { req.textContent = "Saved. Your Preliminary Value Report is on its way to " + a.email + "."; return; }
+  if (again.sent) req.textContent = "We emailed the report with these numbers to " + a.email + ". Look in the promotions or spam folder too.";   // the same answers again: often an owner who can't find the report
+  else req.textContent = "Saved to your file." + (again.mailed ? " The report we emailed has your earlier numbers." : "");
+  if (r.ok) mailLink(req, function(){ return buildPayload(a, r, LAST.leadId); }, again.sent);
+}
+function playTip(keep){   // the line under the two buttons
+  var all = keep && REFINE_ORDER.every(function(k){ return !!document.querySelector('input[name="rf_' + k + '"]:checked'); });
+  $("playTip").textContent = all ? "Your refine answers are still picked. Open Refine to see them with these numbers." : PLAY_TIP;
+}
+function mailLink(box, make, sent){   // "Email me this version": the report for the numbers on screen, to the email on file
+  var b = el("button", "linkish inline", sent ? "Send it again" : "Email me this version"); b.type = "button";
+  var done = function(ok){ box.textContent = "Saved to your file. " + (ok ? "This version is on its way to " + LAST.a.email + "." : "We couldn’t email it just now. Reply to your report email and we’ll send it."); };
+  b.addEventListener("click", function(){
+    b.disabled = true; b.textContent = "Sending…";
+    if (!LIVE) { done(true); return; }
+    fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify({emailme:1, lead_id:LAST.leadId, page:PAGE_PATH, est:make().est, elapsed:Date.now() - PAGE_LOADED})})
+      .then(function(res){ return res.json().catch(function(){ return {ok:res.ok}; }); })
+      .then(function(out){ done(!!(out && out.ok)); })
+      .catch(function(){ done(false); });
+  });
+  box.appendChild(document.createTextNode(" ")); box.appendChild(b);
+}
+function playEdit(step){ result.hidden = true; form.hidden = false; show(step); }
+$("tryOther").addEventListener("click", function(){ playEdit(1); });
+$("tryOther2").addEventListener("click", function(){ playEdit(1); });
+$("playBack").addEventListener("click", function(){ form.hidden = true; result.hidden = false; try { $("rRange").focus({preventScroll:true}); } catch (e) { $("rRange").focus(); } keepCardInView(); });
 // Healthcare wording (Nov 17 2026, see v6_refine.py): practice industries get four questions in a practice owner's terms.
 var REFINE_HC = {"recurring":{"q":"Where do most of your collections come from?","opts":{"r0":{"f":1.0,"label":"Mostly Medicare or Medicaid","adj":"Payer mix: mostly Medicare or Medicaid","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."},"r10":{"f":1.0,"label":"A mix of government and commercial payers","adj":"Payer mix: government and commercial","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."},"r30":{"f":1.0,"label":"Mostly commercial insurance","adj":"Payer mix: mostly commercial insurance","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."},"r60":{"f":1.0,"label":"Mostly private pay","adj":"Payer mix: mostly private pay","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."}}},"concentration":{"q":"Your largest referral source or contract is about what share of revenue?","opts":{"c10":{"f":1.02,"label":"Under 10%","adj":"No referral concentration","t":null,"tip":null},"c20":{"f":1.0,"label":"10 to 20%","adj":"Mild referral concentration","t":null,"tip":null},"c35":{"f":0.94,"label":"20 to 35%","adj":"One referral source at 20-35% of revenue","t":"Widen your referral base","tip":"Buyers and lenders discount a practice where one referral source or contract is above 20% of revenue. Two or three more referral relationships of real size before a sale narrow the gap."},"c35p":{"f":0.88,"label":"Over 35%","adj":"One referral source above 35% of revenue","t":"Widen your referral base","tip":"Above 35% many lenders will not finance the full price, because the revenue can leave with one relationship. Widening the referral base before the sale is the fix."}}},"owner":{"q":"How many of the practice’s visits or procedures do you personally perform?","opts":{"runs":{"f":1.06,"label":"Under 25%; other providers carry the caseload","adj":"Other providers carry the caseload","t":"Keep your providers","tip":"A practice that does not depend on the owner’s own caseload is what buyers want. Make sure your providers will stay through a transition; employment agreements and a stay bonus are cheap insurance."},"mostly":{"f":1.02,"label":"25 to 50%","adj":"Owner sees a minority of the patients","t":null,"tip":null},"staff":{"f":0.97,"label":"50 to 75%","adj":"Owner sees most of the patients","t":"Shift caseload to other providers","tip":"Buyers pay for visits that continue after you step back. Adding a provider, or moving part of your caseload to one, before a sale raises what they will pay."},"me":{"f":0.88,"label":"Over 75%; patients come to see me","adj":"Practice depends on the owner","t":"Reduce how much depends on you","tip":"This is the single biggest discount buyers apply to a practice. Plan a longer transition, and start moving patients and referral relationships to another provider now."}}},"staff":{"q":"Your providers and clinical staff","opts":{"long":{"f":1.03,"label":"Most have been with me 3+ years","adj":"Long-tenured providers","t":null,"tip":null},"mixed":{"f":1.0,"label":"A mix of long-time and newer people","adj":"Mixed provider tenure","t":null,"tip":null},"new":{"f":0.96,"label":"Mostly new, or I have had turnover","adj":"New providers or turnover","t":"Lock in your providers","tip":"Buyers worry that clinicians will leave with the owner. Employment agreements and stay bonuses for your key providers take that risk off the table."}}}}, HC_IND = ["medical", "dental"], HC_CANT = {"recurring": "<strong>Payer mix.</strong> Buyers and lenders verify where your collections come from before anything else.", "concentration": "<strong>Referral concentration.</strong> One referral source or contract above 20% of revenue worries buyers and lenders."}, HC_TEASER = "Payer mix, how much depends on you, your providers and your add-backs";
 var REFINE_BASE = JSON.parse(JSON.stringify(REFINE)), HC_SAVED = null, refineIsHc = false;
@@ -2500,14 +2632,18 @@ function refineVariant(ind){
 function saveSession(a, leadId){
   try {
     var s = {}; Object.keys(a).forEach(function(k){ if (k !== "company") s[k] = a[k]; });
-    localStorage.setItem("icusaEst", JSON.stringify({v:1, leadId:leadId, a:s, mode:$("reportMode").value, t:Date.now()}));
+    localStorage.setItem("icusaEst", JSON.stringify({v:1, leadId:leadId, a:s, mode:$("reportMode").value, t:Date.now(), again:PLAY.again ? 1 : 0}));
   } catch (e) {}
 }
-function refineReset(){
-  refineVariant(LAST.a && LAST.a.industry);
+function refineReset(again){
+  var was = refineIsHc; refineVariant(LAST.a && LAST.a.industry);
   $("rRefine").hidden = true; $("rRefined").hidden = true; $("rCant").hidden = false; $("rTeaser").hidden = false;
-  Array.prototype.forEach.call(document.querySelectorAll("#rRefine input[type=radio]"), function(r){ r.checked = false; });
-  $("rfAdd").value = ""; $("rfErr").hidden = true; LAST.refined = null;
+  var keep = !!again && was === refineIsHc;   // v17: another try keeps the refine answers
+  if (!keep) {
+    Array.prototype.forEach.call(document.querySelectorAll("#rRefine input[type=radio]"), function(r){ r.checked = false; });
+    $("rfAdd").value = "";
+  }
+  $("rfErr").hidden = true; LAST.refined = null; playTip(keep);
   propRefine();
 }
 var refineStarted = false;
@@ -2573,7 +2709,7 @@ function refineRender(o){
   if (o.ok) {
     $("rfRange").textContent = short(o.lo) + " – " + short(o.hi);
     var pc = Math.round((o.fac - 1) * 100);
-    $("rfMid").textContent = (r.ok ? "Your first range from four answers was " + short(r.lo) + " – " + short(r.hi) + ". " : "With your add-backs there is now a range. ")
+    $("rfMid").textContent = (r.ok ? (PLAY.again ? "Before these answers it was " : "Your first range from four answers was ") + short(r.lo) + " – " + short(r.hi) + ". " : "With your add-backs there is now a range. ")
       + "Midpoint about " + short(o.mid) + ", or roughly " + fx(o.lo / o.r2.sde) + " to " + fx(o.hi / o.r2.sde) + " your yearly earnings"
       + (o.add > 0 ? " of " + money(o.r2.sde) + " including add-backs" : "") + ".";
     if (o.add > 0) {
@@ -2617,6 +2753,7 @@ function refinePayload(o){
   var a = LAST.a, r = LAST.r, r2 = o.r2;
   var lines = ["[Refined estimate] " + new Date().toLocaleDateString("en-US") + " | 9 answers | combined adjustment " + (o.fac >= 1 ? "+" : "−") + Math.round(Math.abs(o.fac - 1) * 100) + "%" + (o.add > 0 ? " | add-backs " + money(o.add) : "")];
   o.items.forEach(function(x){ lines.push("- " + x.q.replace(/\?$/, "") + ": " + x.a + " (" + (x.f === 1 ? "no change" : (x.f > 1 ? "+" : "−") + Math.round(Math.abs(x.f - 1) * 100) + "%") + ")"); });
+  if (PLAY.unsaved) lines.splice(1, 0, "- Main numbers used: " + PLAY.unsaved);   // v17
   lines.push("- Add-backs (owner estimate): " + money(o.add) + (o.ok ? " | refined SDE " + money(r2.sde) : ""));
   lines.push(o.ok ? "Refined estimate: " + money(o.lo) + " – " + money(o.hi) + " (mid " + money(o.mid) + "; was " + (r.ok ? money(r.lo) + " – " + money(r.hi) : "no range") + ")" : "Refined estimate: none (earnings still not positive)");
   if (o.ok && o.floor) lines.push("Floor applied: " + fx(o.floor.m).replace("×", "x") + " owner earnings (refined range before the floor: " + money(o.floor.lo) + " – " + money(o.floor.hi) + ")");   // v15
@@ -2627,7 +2764,7 @@ function refinePayload(o){
     answers:o.items.map(function(x){ return {q:x.q, a:x.a, pct:Math.round((x.f - 1) * 100)}; }), addbacks:o.add, factor:Math.round(o.fac * 1000) / 1000,
     est:{ok:o.ok, industry:r.ind.label, state:STATE_NAME[a.state] || a.state, team:TEAM[a.team].label, revenue:a.revenue, revLabel:revLabel(a), gross:a.gross, net:a.net, owner:a.owner, netLabel:netLabel(a), ownerLabel:ownLabel(a), approx:bandApprox(a), prop:(r.prop ? {known:r.prop.known, label:r.prop.label, mid:r.prop.mid, source:r.prop.src ? r.prop.src.label : ""} : null), addbacks:o.add, sde:r2.sde,
          lo:o.ok ? o.lo : 0, mid:o.ok ? o.mid : 0, hi:o.ok ? o.hi : 0, baseLo:r2.ok ? roundNice(r2.baseLo) : 0, baseHi:r2.ok ? roundNice(r2.baseHi) : 0,
-         prevLo:r.ok ? r.lo : 0, prevHi:r.ok ? r.hi : 0, prevMid:r.ok ? r.mid : 0,
+         again:PLAY.again ? 1 : 0, prevLo:r.ok ? r.lo : 0, prevHi:r.ok ? r.hi : 0, prevMid:r.ok ? r.mid : 0,
          methods:(r2.methods || []).map(function(x){ return {name:x.name, value:roundNice(x.value), how:x.how}; }),
          adj:(r2.adj || []).map(function(x){ return {label:x.label, pct:Math.round((x.f - 1) * 100)}; }),
          refine:o.items.map(function(x){ return {label:x.adj, pct:Math.round((x.f - 1) * 100)}; }).concat(o.floor && floorPct(o.floor.k) >= 1 ? [{label:floorLabel(o.floor.m), pct:floorPct(o.floor.k)}] : []),
@@ -2649,7 +2786,11 @@ $("refineGo").addEventListener("click", function(){
     .then(function(res){ return res.json().catch(function(){ return {ok:res.ok}; }); })
     .then(function(out){
       var ok = !!(out && out.ok);
-      if (ok) { px("trackCustom", "RefineSaved"); saved.textContent = "Saved to your file. " + (o.ok ? "Your refined Preliminary Value Report is on its way to " + LAST.a.email + "." : "A senior advisor will go over these with you."); }
+      if (ok && out.emailed === false && o.ok) {   // v17: one refined report by email; every version is saved
+        px("trackCustom", "RefineSaved"); saved.textContent = "Saved to your file." + (out.sent ? " The refined report we emailed has these same answers." : out.mailed ? " The refined report we emailed has your earlier answers." : "");
+        mailLink(saved, function(){ return refinePayload(o); }, out.sent);
+      }
+      else if (ok) { px("trackCustom", "RefineSaved"); saved.textContent = "Saved to your file. " + (o.ok ? "Your refined Preliminary Value Report is on its way to " + LAST.a.email + "." : "A senior advisor will go over these with you."); }
       else saved.textContent = "Your refined range is on screen, but we could not save it just now. Mention it when you talk to an advisor, or call (561) 765-2303.";
       saved.hidden = false;
     })
@@ -2678,6 +2819,7 @@ $("refineGo").addEventListener("click", function(){
   } catch (e) { return; }
   var a1 = collect(), r1 = estimate(a1);
   LAST.leadId = id; LAST.failed = false; started = true; detailsSeen = true; qualifiedSeen = true;
+  sizeSeen = true; PLAY.first = {a:a1, r:r1, back:true}; PLAY.again = !!s.again;   // v17
   renderResult(a1, r1, false);
   var req = $("rRequested"); req.textContent = "Welcome back" + (a1.fname ? ", " + a1.fname : "") + ". Your answers are restored; refine your estimate below."; req.hidden = false;
   // Open Refine and scroll to it only after the page has finished loading: Chrome resets the scroll position at load.
@@ -2690,14 +2832,15 @@ $("refineGo").addEventListener("click", function(){
 function callReset(a){
   if (!$("rCall")) return;
   var has = String(a && a.phone || "").replace(/\D/g, "").length >= 10;
-  $("rCall").hidden = has || !LAST.leadId || LAST.failed;
-  $("rCallForm").hidden = false; $("rCallDone").hidden = true;
+  $("rCall").hidden = !LAST.called && (has || !LAST.leadId || LAST.failed);
+  $("rCallForm").hidden = !!LAST.called; $("rCallDone").hidden = !LAST.called;   // v17: a call already asked for stays on screen
   $("callPhone").value = ""; $("callErr").textContent = ""; $("callGo").disabled = false;
 }
 function fmtPhone(d){ if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1); return d.length === 10 ? "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6) : "+" + d; }
 function callDone(ok, phone){
   if (ok) {
     px("trackCustom", "CallRequested");
+    LAST.called = phone; if (!$("phone").value.trim()) { $("phone").value = phone; syncSms(); }   // v17: not asked again on another try
     $("rCallThanks").textContent = "Thanks" + (LAST.a && LAST.a.fname ? ", " + LAST.a.fname : "") + ". We’ll call you at " + phone + ".";
     $("rCallForm").hidden = true; $("rCallDone").hidden = false;
     try { $("rCallThanks").focus({preventScroll:true}); } catch (e) {}
