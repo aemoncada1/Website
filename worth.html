@@ -768,6 +768,44 @@ fbq('track','PageView');
   /* v7 (Nov 3 2026): name + email before the range */
   .est #s4Lead{margin-top:0;padding-top:0;border-top:0}
   .est .tl-field{margin-top:6px}
+  /* v19 (Dec 22 2026): shorter last step, one next step on the result (audit findings 2 and 3) */
+  .est .s4-more{margin:0 0 16px;border:1.5px solid var(--line-2);border-radius:8px;background:var(--paper)}
+  .est .s4-more summary{padding:13px 14px;font:600 .95rem/1.4 var(--sans);color:var(--navy);cursor:pointer}
+  .est .s4-more[open] summary{border-bottom:1px solid var(--line-2)}
+  .est .s4-more .est-field{margin:14px 14px 16px}
+  .est #step4 .ts-box{margin:12px 0 0}
+  .est .s4-trust{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:12px 0 0;font:400 .92rem/1.5 var(--sans);color:var(--ink-soft)}
+  .est .s4-trust span{flex:1 1 220px}
+  .est .s4-trust a{display:block;line-height:0;min-height:52px}
+  .est .r-try{margin:0 0 18px;font:400 .95rem/1.5 var(--sans);color:var(--ink-soft)}
+  .est .r-pick{margin:12px 0 0;font:400 .95rem/1.5 var(--sans);color:var(--ink-soft)}
+  .est .r-pick[hidden]{display:none}
+  .est .r-pick a{color:var(--navy);font-weight:700}
+  .est #rNext{margin:0 0 18px}
+  .est .r-phone a{white-space:nowrap}
+  .est .r-tight .r-play-note{margin-top:10px;font-size:.9rem}
+  .est .r-tight p{margin:0 0 4px;font:400 .95rem/1.55 var(--sans);color:var(--ink-soft)}
+  /* v15 (Nov 24 2026, audit batch 1): on phones step 1 fits the first screen; labels 13px and darker; reveal is a plain fade */
+  @media (max-width:680px){
+    .est #step1{display:flex;flex-direction:column}
+    .est #step1[hidden]{display:none}
+    .est #step1 .step-sub{display:none}
+    .est #step1 h2{font-size:clamp(1.05rem,4.9vw,1.3rem);margin-bottom:14px}
+    .est #step1 .actions{order:1}
+    .est #step1 .trust{order:2;margin:14px 0 0}
+    .lp-hero{padding-top:20px}
+    .lp-head .eyebrow{display:none}
+    .lp-head h1{font-size:1.85rem;line-height:1.12;margin-bottom:10px}
+    .lp-head .offer{font-size:1rem;line-height:1.5}
+    .lp-head .offer .offer-more{display:none}
+    .lp-head-sms .lp-from{margin-bottom:8px}
+  }
+  .brand-txt .t2{font-size:.8125rem;letter-spacing:.12em}
+  body .adv-card .t,body .cl .cl-price small,body .pf small,body footer.site .foot-min .disc,body .proof .fq.fq b,body .lp-head-sms .lp-from.lp-from,body .pf .where,body .pf .price .was,body .pf .price .was s,body footer.site b,body .was,body .was s,body .where,body .lp-proofline span,body .lp-sticky span{font-size:.8125rem}
+  body .stp-label.stp-label{font-size:.8125rem;letter-spacing:.14em;color:#7A5E14}
+  .lp-head .eyebrow{font-size:.8125rem;letter-spacing:.16em}
+  .est .prog-text{font-size:.82rem}
+  .rv-js .rv{filter:none;transform:none;transition:opacity .4s ease;transition-delay:0ms}
   /* v14 (Nov 23 2026): "I also own the property" */
   .est .prop-field{margin-top:0}
   .est .prop-check{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1.5px solid var(--line-2);border-radius:8px;background:var(--paper);cursor:pointer}
@@ -874,7 +912,7 @@ fbq('track','PageView');
     <div class="lp-head lp-head-sms">
       <p class="lp-from" id="lpFrom"><span class="lp-from-dot"></span><span id="lpFromText">Free &middot; Confidential &middot; About 90 seconds</span></p>
       <h1>What would your <span class="accent" id="lpInd">company</span> sell for today?</h1>
-      <p class="offer"><b>4 quick questions. About 90 seconds.</b> See a value range on the spot, built from recent closed sales of businesses like yours. No business name needed.</p>
+      <p class="offer"><b>4 quick questions. About 90 seconds.</b> <span class="offer-more">See a value range on the spot, built from recent closed sales of businesses like yours. No business name needed.</span></p>
       <div class="lp-proofline"><span>$111M+ in closed deals</span><span>M&amp;A advisors since 2018</span><span>Confidential, never listed publicly</span></div>
     </div>
     <!-- VSL slot: set VSL_URL in build_landing.py once the video is recorded -->
@@ -1026,7 +1064,7 @@ fbq('track','PageView');
           <div class="est-step" id="step4" role="group" aria-labelledby="s4h" data-name="Your estimate" hidden>
             <h2 id="s4h" tabindex="-1">Your range is ready.</h2>
             <p class="step-sub strong" id="playLead" hidden>Add your phone number to see this range. Your name and email are already filled in. Your answers stay confidential. We never sell or share them.</p>
-            <p class="step-sub strong" id="s4Lead">Enter your name<span id="leadPlain"> and email</span><span id="leadPhone" hidden>, email and phone number</span> to see your range on screen. Your Preliminary Value Report follows by email. Your answers stay confidential. We never sell or share them.</p>
+            <p class="step-sub strong" id="s4Lead">Enter your name<span id="leadPlain"> and email</span><span id="leadPhone" hidden>, email and phone number</span> to see your range on screen.</p>
             <div class="est-field">
               <label class="lbl" for="name">Your name</label>
               <input class="inp" id="name" type="text" autocomplete="name">
@@ -1044,18 +1082,21 @@ fbq('track','PageView');
               <input class="inp" id="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="phone-hint">
               <p class="err" id="phone-err"></p>
             </div>
+            <details class="s4-more" id="s4More">
+              <summary>Add your business name or timing (optional)</summary>
             <div class="est-field">
-              <label class="lbl" for="bizName">Business name <span class="opt">optional</span></label>
+              <label class="lbl" for="bizName">Business name</label>
               <input class="inp" id="bizName" type="text" autocomplete="organization" placeholder="e.g. Smith Roofing LLC">
             </div>
             <div class="est-field tl-field">
-              <p class="lbl" id="tl-label">When might you consider selling? <span class="opt">optional</span></p>
+              <p class="lbl" id="tl-label">When might you consider selling?</p>
               <div class="est-chips tl-chips" id="tlChips" role="group" aria-labelledby="tl-label">
                 <button type="button" class="tl-chip" data-tl="Within 12 months">Within 12 months</button>
                 <button type="button" class="tl-chip" data-tl="1 &ndash; 3 years">1 to 3 years</button>
                 <button type="button" class="tl-chip" data-tl="Exploring / curious">Just exploring</button>
               </div>
             </div>
+            </details>
             <div hidden aria-hidden="true">
               <select class="inp" id="timeline"><option value="">Select</option><option>Exploring / curious</option><option>Within 12 months</option><option>1 &ndash; 3 years</option><option>Not sure yet</option></select>
               <input type="checkbox" id="wantVal"><input type="checkbox" id="wantLender">
@@ -1064,14 +1105,15 @@ fbq('track','PageView');
             <!-- SMS opt-in label wording agreed 2026-09-17 (same as the contact form); if this text changes, note the date here. -->
             <div id="smsWrap" hidden><label class="sms" for="smsConsent"><input type="checkbox" id="smsConsent"><span>I agree to receive text messages from Investment Consulting USA LLC about my valuation request, company updates, and occasional marketing messages at the phone number provided. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not required to submit this form. See our <a href="/privacy">Privacy Policy</a>.</span></label></div>
             <div class="hp" aria-hidden="true"><label for="estCompany">Company</label><input type="text" id="estCompany" tabindex="-1" autocomplete="off"></div>
-            <div class="ts-box" id="tsBox"></div>
             <p class="form-err" id="formErr" role="alert" hidden></p>
             <div class="finish">
               <button type="submit" class="est-btn est-primary big" id="submitBtn">See my value range &rarr;</button>
+              <div class="ts-box" id="tsBox"></div>
               <p class="finish-note" id="finishNote">On screen right away. Your <b>Preliminary Value Report</b> follows by email.</p>
+              <div class="s4-trust"><span>No public listing, ever. We never sell or share your answers.</span><a href="https://www.bbb.org/us/fl/miami/profile/business-consultants/ic-usa-0633-92052751/#sealclick" target="_blank" rel="nofollow"><img src="https://seal-seflorida.bbb.org/seals/blue-seal-250-52-bbb-92052751.png" style="border: 0;" alt="IC-USA BBB Business Review" /></a></div>
               <button type="button" class="linkish back" data-back>Back</button>
             </div>
-            <p class="fine">By continuing you agree to our <a href="/privacy">Privacy Policy</a>. A senior advisor may follow up by email or phone about your estimate. No public listing, ever.</p>
+            <p class="fine">By continuing you agree to our <a href="/privacy">Privacy Policy</a>. A senior advisor may follow up by email or phone about your estimate.</p>
           </div>
         </form>
 
@@ -1102,16 +1144,21 @@ fbq('track','PageView');
               <p class="r-call-h" id="rCallThanks" tabindex="-1"></p>
               <p class="r-call-p">Usually within one business day. The call comes from (561) 765-2303.</p>
             </div>
+            <p class="r-pick" id="rPick" hidden>Rather choose the time? <a id="rPickLink" href="https://www.ic-usa.com/contact" target="_blank" rel="noopener">Pick one on our calendar</a>. 20 minutes, and you get our written opinion of value after the call.</p>
           </div>
 
-          <div class="r-teaser" id="rTeaser">
-            <p>This is a high-level range from four answers. <span id="teaserWhat">Recurring revenue, customer concentration, how much depends on you and your add-backs</span> can move it 20 to 40 percent either way.</p>
-            <div class="r-play">
-              <button type="button" class="est-btn est-back" id="refineOpen">Refine my estimate</button>
-              <button type="button" class="est-btn est-back" id="tryOther">Try other numbers</button>
+          <div class="r-next" id="rNext">
+            <h3 id="rNextH">Pick a time to go over it with a senior advisor</h3>
+            <p id="rNextP">20 minutes, free and confidential. We go over your numbers and whether a buyer&rsquo;s lender would finance the price, then send you our written opinion of value.</p>
+            <div class="cal-embed" id="calEmbed" hidden></div>
+            <p class="cal-alt" id="calAlt" hidden>Calendar not loading? <a id="calAltLink" href="#" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+            <div class="r-cta">
+              <a class="est-btn est-gold" id="rBook" href="https://www.ic-usa.com/contact" target="_blank" rel="noopener" hidden>Pick a time to talk</a>
+              <p class="r-phone">Prefer to talk now? Call <a href="tel:+15617652303">(561) 765-2303</a></p>
             </div>
-            <p class="r-play-note" id="playTip">Try as many versions as you like. They all stay in one confidential file, and nothing gets listed.</p>
           </div>
+
+          <p class="r-try" id="rTry">Want to change a number? <button type="button" class="linkish inline" id="tryTop">Try other numbers</button></p>
 
           <div class="r-block" id="rHow">
             <h3>How we got there</h3>
@@ -1133,10 +1180,17 @@ fbq('track','PageView');
               <li><strong>Financing.</strong> Many buyers borrow to buy, often with an SBA loan. If a lender won&rsquo;t finance the price, the price usually comes down. We can check this before you go to market.</li>
               <li><strong>Add-backs.</strong> Personal or one-time expenses run through the business can raise your earnings, and your value, when they&rsquo;re documented.</li>
             </ul>
-            <div class="refine-cta">
-              <button type="button" class="est-btn est-primary" id="refineOpen2">Refine my estimate</button>
-              <p class="finish-note">9 quick questions, about 3 minutes, no documents. You get a tighter range and the three things that would move your number.</p>
+          </div>
+
+          <div class="r-block r-tight" id="rTeaser">
+            <h3>Want a tighter range?</h3>
+            <p>This is a high-level range from four answers. <span id="teaserWhat">Recurring revenue, customer concentration, how much depends on you and your add-backs</span> can move it 20 to 40 percent either way.</p>
+            <p id="rfCount">9 quick questions, about 3 minutes, no documents.</p>
+            <div class="r-play">
+              <button type="button" class="est-btn est-back" id="refineOpen">Refine my estimate</button>
+              <button type="button" class="est-btn est-back" id="tryOther">Try other numbers</button>
             </div>
+            <p class="r-play-note" id="playTip">Try as many versions as you like. They all stay in one confidential file, and nothing gets listed.</p>
           </div>
 
           <div class="r-block refine" id="rRefine" hidden>
@@ -1170,21 +1224,10 @@ fbq('track','PageView');
             <ol class="r-three" id="rfThree"></ol>
             <p class="r-ok" id="rfSaved" hidden></p>
             <div class="r-cta rf-cta" id="rfCta"></div>
-            <p class="r-src">The refined range applies typical buyer and lender adjustments to your answers. It is still a general estimate, not an appraisal; the complimentary Broker&rsquo;s Opinion of Value is prepared by a senior advisor after your call.</p>
+            <p class="r-src">The refined range applies typical buyer and lender adjustments to your answers. It is still a general estimate, not an appraisal; the complimentary written opinion of value is prepared by a senior advisor after your call.</p>
             <div class="r-play">
               <button type="button" class="est-btn est-back" id="refineEdit">Change an answer</button>
               <button type="button" class="est-btn est-back" id="tryOther2">Try other numbers</button>
-            </div>
-          </div>
-
-          <div class="r-next" id="rNext">
-            <h3 id="rNextH">Pick a time to go over it with a senior advisor</h3>
-            <p id="rNextP">20 minutes, free and confidential. We review your tax returns, add-backs and customer mix, check whether a buyer&rsquo;s lender would finance the price, and send you a complimentary Broker&rsquo;s Opinion of Value report after the call.</p>
-            <div class="cal-embed" id="calEmbed" hidden></div>
-            <p class="cal-alt" id="calAlt" hidden>Calendar not loading? <a id="calAltLink" href="#" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
-            <div class="r-cta">
-              <a class="est-btn est-gold" id="rBook" href="https://www.ic-usa.com/contact" target="_blank" rel="noopener" hidden>Pick a time to talk</a>
-              <p class="r-phone">Prefer to talk now? Call <a href="tel:+15617652303">(561) 765-2303</a></p>
             </div>
           </div>
 
@@ -1221,9 +1264,9 @@ fbq('track','PageView');
     <h2>What happens after you see your range</h2>
     <p class="sub">No obligation at any step. Most owners we talk to are one to three years from a sale and simply want to know where they stand.</p>
     <div class="steps">
-      <div class="step"><div class="dot">1</div><div class="stp-label">On screen, now</div><h3>Your value range</h3><p>Based on recent closed sales of businesses like yours and the figures you enter. Seller&rsquo;s discretionary earnings, the pricing methods buyers use, and the adjustments they make.</p></div>
+      <div class="step"><div class="dot">1</div><div class="stp-label">On screen, now</div><h3>Your value range</h3><p>Based on recent closed sales of businesses like yours and the figures you enter. Your yearly earnings, the pricing methods buyers use, and the adjustments they make.</p></div>
       <div class="step"><div class="dot">2</div><div class="stp-label">20 minutes, free</div><h3>A call with a senior advisor</h3><p>Alejandra or Alfonso reviews your tax returns, add-backs and customer mix with you, and checks whether a buyer&rsquo;s lender would finance the price.</p></div>
-      <div class="step"><div class="dot">3</div><div class="stp-label">By email, after the call</div><h3>Complimentary Broker&rsquo;s Opinion of Value</h3><p>A written opinion of what qualified buyers would likely pay today, and the three things that would move the number before you sell.</p></div>
+      <div class="step"><div class="dot">3</div><div class="stp-label">By email, after the call</div><h3>Complimentary written opinion of value</h3><p>What brokers call a Broker&rsquo;s Opinion of Value: what qualified buyers would likely pay today, and the three things that would move the number before you sell.</p></div>
     </div>
   </div>
 </section>
@@ -1258,7 +1301,7 @@ fbq('track','PageView');
     <div class="faq-list">
       <details><summary>Why did I get a text about this?</summary><div class="faq-a">Because you said yes to a text from Jacob at Close-AI or from Alfonso at Investment Consulting USA. Close-AI works with contractors and introduces owners to us; we are the M&amp;A advisors. The link was sent only after you replied, nothing here is a listing, and you can reply STOP to the text at any time.</div></details>
       <details><summary>Will anyone find out my business is for sale?</summary><div class="faq-a">No. Nothing here is a listing. Your answers are seen only by the two senior advisors, and if you ever decide to sell, every buyer signs a confidentiality agreement before your company is identified.</div></details>
-      <details><summary>What is in the Broker&rsquo;s Opinion of Value, and what does it cost?</summary><div class="faq-a">It is complimentary. After the call, a senior advisor sends a written opinion of what your business would likely command from qualified buyers today, the earnings a buyer and a lender would count, and the specific factors that would move the number. It is not a certified appraisal; if you need one for legal, tax or lending purposes, we will say so.</div></details>
+      <details><summary>What is in the written opinion of value, and what does it cost?</summary><div class="faq-a">It is complimentary. After the call, a senior advisor sends a written opinion of what your business would likely command from qualified buyers today, the earnings a buyer and a lender would count, and the specific factors that would move the number. It is not a certified appraisal; if you need one for legal, tax or lending purposes, we will say so.</div></details>
       <details><summary>I am not ready to sell. Is this still for me?</summary><div class="faq-a">Yes. Most of the owners we work with are one to three years away. Knowing the range now, and what moves it, is how you sell from strength later instead of urgency.</div></details>
     </div>
     <div class="again"><a href="#estimate" class="btn btn-red">See what your business is worth</a></div>
@@ -1599,6 +1642,7 @@ function show(i, focus){
   if (i === 3) {
     if (!detailsSeen) { detailsSeen = true; px("trackCustom", "EstimatorDetails"); }
     applyFit();
+    if ($("bizName").value.trim() || $("timeline").value) $("s4More").open = true;   // v19
     if (LIVE && TURNSTILE_SITEKEY && !tsToken) { clearTimeout(tsTimer); tsTimer = setTimeout(function(){ if (!tsToken) tsFallback = true; }, 7000); }
   }
   if (focus !== false) {
@@ -1675,7 +1719,7 @@ function propRefine(){   // an owner who ticked the box is not asked "Your locat
   var fs = $("rfq-premises"); if (!fs) return;
   var own = !!(LAST.a && LAST.a.prop), r = fs.querySelector('input[value="own"]');
   fs.hidden = own; if (own && r) r.checked = true;
-  var sub = $("rRefine").querySelector(".step-sub"), fn = document.querySelector("#rCant .finish-note");
+  var sub = $("rRefine").querySelector(".step-sub"), fn = $("rfCount");
   if (sub) sub.textContent = sub.textContent.replace(/^(Nine|Eight) quick questions\./, (own ? "Eight" : "Nine") + " quick questions.");
   if (fn) fn.textContent = fn.textContent.replace(/^[89] quick questions,/, (own ? "8" : "9") + " quick questions,");
 }
@@ -2047,6 +2091,29 @@ form.addEventListener("submit", function(e){ e.preventDefault(); if (cur < 3) ne
 function row(dl, label, value, cls){
   var d = el("div", cls); d.appendChild(el("dt", null, label)); d.appendChild(el("dd", null, value)); dl.appendChild(d);
 }
+// v19 (Dec 22 2026): one next step. The call form, or (phone on file) the button to pick a time; never both.
+function nextStep(fit){
+  var pick = fit && !!BOOKING_URL, form2 = !$("rCall").hidden, cal = $("calEmbed"), open = pick && !!cal.firstChild;   // open: the calendar was opened before another try
+  $("rPick").hidden = !(pick && form2 && !open);
+  $("rNext").hidden = !(fit && (!form2 || open));
+  cal.hidden = !open; $("calAlt").hidden = !open; $("rBook").hidden = !pick || open;
+  if (!pick) return;
+  $("rBook").href = BOOKING_URL; $("rPickLink").href = BOOKING_URL; $("calAltLink").href = BOOKING_URL;
+  if (!window.__bookShown) { window.__bookShown = 1; px("trackCustom", "BookingShown"); }
+}
+function calOpen(e){   // computers: the calendar opens in the box; phones: the link opens it in a new tab
+  if (window.innerWidth < 600 || !BOOKING_URL) return;
+  e.preventDefault();
+  var cal = $("calEmbed");
+  if (!cal.firstChild) {
+    var ifr = document.createElement("iframe"); ifr.src = BOOKING_URL + (BOOKING_URL.indexOf("?") > -1 ? "&" : "?") + "gv=true"; ifr.title = "Pick a time for your call"; ifr.style.cssText = "border:0;width:100%;height:760px;background:#fff;border-radius:10px";
+    cal.appendChild(ifr);
+  }
+  nextStep(true);
+  $("rNext").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"start"});
+}
+$("rBook").addEventListener("click", calOpen);
+$("rPickLink").addEventListener("click", calOpen);
 function renderResult(a, r, sendFailed, again){   // again (v17): {ok, emailed, mailed, sent} when this is another try
   LAST.a = a; LAST.r = r; LAST.failed = !!sendFailed; refineReset(again); callReset(a); propRender(r.prop, r.ok);
   $("rEyebrow").textContent = a.bizName ? "Estimated value · " + a.bizName : "Estimated value";
@@ -2093,22 +2160,13 @@ function renderResult(a, r, sendFailed, again){   // again (v17): {ok, emailed, 
   }
 
   var req = $("rRequested"), mode = $("reportMode").value, fit = callFit(a);
-  var rn = $("rNext"); rn.hidden = !fit; $("rSmall").hidden = fit || !!sendFailed;
+  $("rSmall").hidden = fit || !!sendFailed;
   if (!r.ok) $("rSmallP").textContent = "Give us a call, or watch for an email from a senior advisor within one business day.";
-  if (fit) result.insertBefore(rn, $("rHow")); else result.insertBefore(rn, $("rSmall"));
-  if (!fit) { $("calEmbed").hidden = true; $("calAlt").hidden = true; }
+  nextStep(fit);   // v19
   if (again) playMsg(req, a, r, again);
   else if (!sendFailed && mode === "email") { req.textContent = r.ok ? "Your Preliminary Value Report is on its way to " + a.email + ". Check your inbox (and the promotions or spam folder) in the next few minutes." : "Saved. With these numbers there is no automatic report, so a senior advisor will email you at " + a.email + " within one business day."; req.hidden = false; }
   else if (!sendFailed) { req.textContent = "Saved. Pick a time below and use the same email, so your advisor has your numbers. Or a senior advisor will reach out to you personally within one business day."; req.hidden = false; }
   else req.hidden = true;
-  var cal = $("calEmbed");
-  if (fit && BOOKING_URL && cal && !cal.firstChild && window.innerWidth >= 600) {
-    var ifr = document.createElement("iframe"); ifr.src = BOOKING_URL + (BOOKING_URL.indexOf("?") > -1 ? "&" : "?") + "gv=true"; ifr.title = "Pick a time for your call"; ifr.setAttribute("loading", "lazy"); ifr.style.cssText = "border:0;width:100%;height:760px;background:#fff;border-radius:10px";
-    cal.appendChild(ifr); cal.hidden = false; px("trackCustom", "BookingShown");
-    var alt = $("calAltLink"); if (alt) { alt.href = BOOKING_URL; $("calAlt").hidden = false; }
-  }
-  var book = $("rBook");
-  if (fit && BOOKING_URL && !(cal && !cal.hidden)) { book.href = BOOKING_URL; book.hidden = false; if (!window.__bookShown) { window.__bookShown = 1; px("trackCustom", "BookingShown"); } } else book.hidden = true;
 
   form.hidden = true; result.hidden = false;
   try { $("rRange").focus({preventScroll:true}); } catch (e) { $("rRange").focus(); }
@@ -2211,6 +2269,7 @@ function mailLink(box, make, sent){   // "Email me this version": the report for
 }
 function playEdit(step){ result.hidden = true; form.hidden = false; show(step); }
 $("tryOther").addEventListener("click", function(){ playEdit(1); });
+$("tryTop").addEventListener("click", function(){ playEdit(1); });   // v19
 $("tryOther2").addEventListener("click", function(){ playEdit(1); });
 $("playBack").addEventListener("click", function(){ form.hidden = true; result.hidden = false; try { $("rRange").focus({preventScroll:true}); } catch (e) { $("rRange").focus(); } keepCardInView(); });
 // Healthcare wording (Nov 17 2026, see v6_refine.py): practice industries get four questions in a practice owner's terms.
@@ -2258,8 +2317,7 @@ function refineOpen(){
   $("rRefine").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"start"});
 }
 $("refineOpen").addEventListener("click", refineOpen);
-$("refineOpen2").addEventListener("click", refineOpen);
-$("refineCancel").addEventListener("click", function(){ $("rRefine").hidden = true; $("rCant").hidden = false; $("rTeaser").hidden = false; $("rCant").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"start"}); });
+$("refineCancel").addEventListener("click", function(){ $("rRefine").hidden = true; $("rCant").hidden = false; $("rTeaser").hidden = false; $("rTeaser").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"start"}); });
 $("refineEdit").addEventListener("click", refineOpen);
 $("rfAdd").addEventListener("blur", function(){ var v = parseMoney(this.value); if (isFinite(v)) this.value = Math.round(Math.abs(v)).toLocaleString("en-US"); });
 $("rfAdd").addEventListener("input", function(){ $("rfAdd-err").textContent = ""; });
