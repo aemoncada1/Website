@@ -2425,6 +2425,17 @@ $("smsConsent").addEventListener("change", function(){ setErr("phone", ""); });
 // v19: the SMS opt-in only appears once a phone number is typed.
 function syncSms(){ var has = /\d/.test($("phone").value); $("smsWrap").hidden = !has; if (!has) $("smsConsent").checked = false; }
 $("phone").addEventListener("input", syncSms); syncSms();
+// v21 (Dec 27 2026): the iPhone's number keypad has no "Go" key and covers the button; it closes once the number is complete (see v21_keypad.py).
+$("phone").addEventListener("input", function(){
+  var v = this.value.trim(), d = v.replace(/\D/g, ""), at = document.activeElement, rest = !!($("name").value.trim() && $("email").value.trim());
+  if (d.length !== (d.charAt(0) === "1" ? 11 : 10) || /^\+[^1]/.test(v) || !(window.matchMedia && window.matchMedia("(pointer:coarse)").matches)) return;
+  if (at !== this && !rest) return;   // filled in by the browser while the owner is in another box
+  if (at) at.blur();
+  if (rest) setTimeout(function(){
+    var b = $("submitBtn");
+    if (cur === 3 && b.getBoundingClientRect().bottom > window.innerHeight) b.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"center"});
+  }, 350);
+});
 
 /* ================= v18 (Dec 21 2026): A MISTYPED EMAIL (see v18_mail.py) ================= */
 // Providers to compare with, most used first; then others that are fine as they are.
