@@ -1877,7 +1877,7 @@ window.icusaPage = "industry page";
 </script>
 <script>
 /* ------------------------------------------------------------------
-   VALUE ESTIMATOR (hero). Multiples: Business Reference Guide rules of thumb + DealStats medians (Sept 2026).
+   VALUE ESTIMATOR (hero). The range is worked out on our server.
 ------------------------------------------------------------------ */
 (function(){
 'use strict';
@@ -1890,81 +1890,61 @@ var CALL_MIN_REVENUE  = 300000;   // owners below this yearly revenue get the re
 var SOURCE_LABEL      = "Landing page /sell-plumbing-business";
 var PAGE_PATH         = "/sell-plumbing-business";   // v6: the refine link in the report email points back here // shown in the Notes field; the Source field is Website or Meta Ads
 
-var MANAGER_SALARY = 125000;  // market pay for a general manager; SDE minus this = adjusted EBITDA
-var EBITDA_FROM    = 500000;  // SDE where the larger-company method starts to count
-var EBITDA_FULL    = 1500000; // SDE where it carries full weight
-var SDE_CAP = 6, EBITDA_CAP = 8, SALES_CAP = 3; // caps for thin-sample outliers
-
-/* ============ INDUSTRY DATA ============
-   Business Reference Guide rules of thumb + the DealStats medians BRG reports (last update Sept 2026), pulled 2026-09-28.
-   [id, label, BRG rule of thumb [share of sales, x SDE, x EBITDA],
-    DealStats by revenue tier [[sales x, SDE x, EBITDA x] under $1M, $1M-5M, over $5M],
-    industry gross margin % or null when not meaningful]                                                   */
 var INDUSTRY_GROUPS = [
   ["Trades & home services", [
-    ["hvac","HVAC / heating & air",[.56,3.5,4.5],[[.44,1.85,2.90],[.53,2.92,4.41],[.59,3.92,4.42]],34.9],
-    ["plumbing","Plumbing",[.50,3,4],[[.44,1.85,2.90],[.53,2.92,4.41],[.59,3.92,4.42]],34.9],
-    ["electrical","Electrical contractor",[.48,3,4],[[.49,1.99,2.84],[.52,2.65,3.51],[.46,3.07,3.86]],33.2],
-    ["roofing","Roofing",[.45,2.5,3.4],[[.50,2.3,3.0],[.40,2.5,3.4],[.59,3.4,4.1]],32.8],
-    ["trades","Other specialty trade (painting, concrete, flooring)",[.485,3.5,5],[[.47,1.84,2.89],[.48,2.58,3.69],[.51,3.18,4.04]],37.3],
-    ["construction","General contractor or builder",[.50,3,4],[[.47,1.84,2.89],[.48,2.58,3.69],[.51,3.18,4.04]],29.8],
-    ["landscaping","Landscaping or lawn care",[.50,2,2],[[.63,1.80,2.62],[.62,2.81,4.07],[.59,3.35,3.92]],null],
-    ["pest","Pest control",[.85,2.5,3.5],[[.95,2.74,5.25],[.93,3.57,6.82],[2.84,null,27.07]],null],
-    ["pool","Pool service",[.80,2.5,3],[[.74,1.95,2.60],[.57,2.96,4.01],[.53,2.54,5.99]],null],
-    ["janitorial","Commercial cleaning or janitorial",[.60,3,3],[[.61,1.97,2.94],[.49,2.70,4.04],[.68,3.93,5.45]],null],
-    ["maid","Residential cleaning or maid service",[.375,1.5,null],[[.61,1.97,2.94],[.49,2.70,4.04],[.68,3.93,5.45]],null],
-    ["security","Security or alarm services",[.70,3,5],[[.77,1.96,5.78],[.65,3.17,5.45],[.53,4.18,18.75]],null],
-    ["auto","Auto repair or service center",[.60,3,4],[[.40,2.03,3.01],[.45,2.33,3.44],[.67,4.32,9.38]],null]
+    ["hvac","HVAC / heating & air"],
+    ["plumbing","Plumbing"],
+    ["electrical","Electrical contractor"],
+    ["roofing","Roofing"],
+    ["trades","Other specialty trade (painting, concrete, flooring)"],
+    ["construction","General contractor or builder"],
+    ["landscaping","Landscaping or lawn care"],
+    ["pest","Pest control"],
+    ["pool","Pool service"],
+    ["janitorial","Commercial cleaning or janitorial"],
+    ["maid","Residential cleaning or maid service"],
+    ["security","Security or alarm services"],
+    ["auto","Auto repair or service center"]
   ]],
   ["Professional & business services", [
-    ["accounting","Accounting, bookkeeping or tax practice",[1.05,3,4],[[.96,1.98,2.25],[.99,2.64,3.02],[1.83,5.75,6.31]],null],
-    ["insurance","Insurance agency",[3.0,5,7],[[1.70,3.35,4.60],[1.92,5.11,6.93],[2.32,7.90,16.54]],null],
-    ["it","IT services or managed IT",[.50,3,5],[[.69,2.38,5.69],[.74,3.56,4.74],[1.14,2.74,12.22]],null],
-    ["marketing","Marketing or advertising agency",[null,null,null],[[.76,2.07,3.48],[.65,2.69,3.23],[.51,3.69,5.49]],null],
-    ["staffing","Staffing or recruiting",[null,3,null],[[.47,1.71,null],[.39,2.32,4.69],[.41,2.39,5.90]],null],
-    ["engineering","Engineering or architecture firm",[.65,3,4.5],[[.74,1.90,3.85],[.75,2.41,3.50],[.76,4.18,8.07]],null],
-    ["property","Property management",[.70,2,3],[[.76,2.26,3.70],[.46,2.81,4.24],[.94,2.99,3.87]],null],
-    ["trucking","Trucking, freight or logistics",[null,null,null],[[.54,2.20,2.32],[.45,2.56,5.28],[.79,4.38,6.58]],null]
+    ["accounting","Accounting, bookkeeping or tax practice"],
+    ["insurance","Insurance agency"],
+    ["it","IT services or managed IT"],
+    ["marketing","Marketing or advertising agency"],
+    ["staffing","Staffing or recruiting"],
+    ["engineering","Engineering or architecture firm"],
+    ["property","Property management"],
+    ["trucking","Trucking, freight or logistics"]
   ]],
   ["Healthcare & personal services", [
-    ["homecare","Home health or senior home care",[.60,3,4.5],[[.45,2.70,4.96],[.49,2.90,4.59],[1.10,5.36,9.20]],null],
-    ["medical","Medical or therapy practice",[.40,2,null],[[.45,1.33,3.59],[.76,2.36,3.95],[1.47,3.66,5.92]],null],
-    ["dental","Dental practice",[1.11,5,5],[[.72,1.73,4.10],[.75,2.26,3.73],[.84,3.53,8.98]],null],
-    ["childcare","Childcare or early education",[.75,3,4],[[.54,2.24,3.60],[.62,2.72,4.38],[.25,null,5.00]],null],
-    ["salon","Salon, spa or barbershop",[null,null,null],[[.33,1.61,2.31],[.30,2.31,3.31],[.42,3.02,4.03]],null],
-    ["fitness","Fitness studio or gym",[.75,2.75,4],[[.49,1.99,2.88],[.61,2.43,3.78],[2.52,null,9.53]],null],
-    ["restaurant","Restaurant or food service",[.30,2,4],[[.30,1.61,2.46],[.35,2.16,3.13],[.50,3.68,12.98]],60.1]
+    ["homecare","Home health or senior home care"],
+    ["medical","Medical or therapy practice"],
+    ["dental","Dental practice"],
+    ["childcare","Childcare or early education"],
+    ["salon","Salon, spa or barbershop"],
+    ["fitness","Fitness studio or gym"],
+    ["restaurant","Restaurant or food service"]
   ]],
   ["Manufacturing & distribution", [
-    ["manufacturing","Manufacturing or machine shop",[.55,4,5],[[.84,2.97,4.40],[.72,3.26,4.18],[.90,4.13,4.50]],38.4],
-    ["distribution","Distribution or wholesale",[.65,4,5],[[.52,2.26,3.29],[.48,2.87,4.24],[.47,3.64,5.97]],28.0]
+    ["manufacturing","Manufacturing or machine shop"],
+    ["distribution","Distribution or wholesale"]
   ]],
   ["Other", [
-    ["other","Other service business",[.70,3,4],[[.47,1.98,2.98],[.53,2.76,4.23],[.89,4.59,8.77]],null]
+    ["other","Other service business"]
   ]]
 ];
 
 var STATES = [["AL","Alabama"],["AK","Alaska"],["AZ","Arizona"],["AR","Arkansas"],["CA","California"],["CO","Colorado"],["CT","Connecticut"],["DE","Delaware"],["DC","District of Columbia"],["FL","Florida"],["GA","Georgia"],["HI","Hawaii"],["ID","Idaho"],["IL","Illinois"],["IN","Indiana"],["IA","Iowa"],["KS","Kansas"],["KY","Kentucky"],["LA","Louisiana"],["ME","Maine"],["MD","Maryland"],["MA","Massachusetts"],["MI","Michigan"],["MN","Minnesota"],["MS","Mississippi"],["MO","Missouri"],["MT","Montana"],["NE","Nebraska"],["NV","Nevada"],["NH","New Hampshire"],["NJ","New Jersey"],["NM","New Mexico"],["NY","New York"],["NC","North Carolina"],["ND","North Dakota"],["OH","Ohio"],["OK","Oklahoma"],["OR","Oregon"],["PA","Pennsylvania"],["RI","Rhode Island"],["SC","South Carolina"],["SD","South Dakota"],["TN","Tennessee"],["TX","Texas"],["UT","Utah"],["VT","Vermont"],["VA","Virginia"],["WA","Washington"],["WV","West Virginia"],["WI","Wisconsin"],["WY","Wyoming"]];
-var STRONG_DEMAND = ["FL","TX","AZ","NC","SC","TN","GA","CO","UT","NV","ID"];
-var SMALL_POOL    = ["AK","HI","ME","MS","MT","ND","NM","SD","VT","WV","WY"];
-var LOC_UP = 1.03, LOC_DOWN = 0.95;
-
-// f = multiplier; bucket = the website form's Employees option, so Airtable stays consistent
 var TEAM = {
-  solo: {label:"Just me",  f:.85,  bucket:"1 – 5",    adj:"Runs on the owner alone"},
-  t2:   {label:"2–5", f:.95,  bucket:"1 – 5",    adj:"Small team of 2–5"},
-  t6:   {label:"6–20",f:1,    bucket:"6 – 20",   adj:"Team of 6–20"},
-  t21:  {label:"21–50",f:1.03,bucket:"21 – 50",  adj:"Team of 21–50"},
-  t51:  {label:"51–100",f:1.05,bucket:"51 – 100",adj:"Team of 51–100"},
-  t100: {label:"100+",     f:1.07, bucket:"100+",          adj:"Team of 100+"}
+  solo: {label:"Just me"},
+  t2:   {label:"2–5"},
+  t6:   {label:"6–20"},
+  t21:  {label:"21–50"},
+  t51:  {label:"51–100"},
+  t100: {label:"100+"}
 };
-var TIER_TEXT = ["under $1 million","$1–5 million","over $5 million"];
-
 /* ================= HELPERS ================= */
 function $(id){ return document.getElementById(id); }
-function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
-function avg(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s / a.length; }
-function pos(v){ return (typeof v === "number" && isFinite(v) && v > 0) ? v : null; }
 function parseMoney(s){
   s = String(s == null ? "" : s).trim().toLowerCase().replace(/[\s$,]/g, "");
   if (!s) return NaN;
@@ -1983,104 +1963,11 @@ function short(v){
   return money(v);
 }
 function fx(m){ return (Math.round(m * 10) / 10).toFixed(1) + "×"; }
-function pct(m){ return Math.round(m * 100) + "%"; }
 function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 var IND = {};
-INDUSTRY_GROUPS.forEach(function(g){ g[1].forEach(function(r){ IND[r[0]] = {id:r[0], label:r[1], rot:r[2], ds:r[3], gp:r[4]}; }); });
+INDUSTRY_GROUPS.forEach(function(g){ g[1].forEach(function(r){ IND[r[0]] = {id:r[0], label:r[1]}; }); });
 var STATE_NAME = {}; STATES.forEach(function(s){ STATE_NAME[s[0]] = s[1]; });
-
-// DealStats value for a tier; if that tier has no data, use the nearest tier that does.
-function dsVal(ind, tier, k){
-  var order = tier === 2 ? [2,1,0] : tier === 1 ? [1,2,0] : [0,1,2];
-  for (var i = 0; i < order.length; i++) { var v = pos(ind.ds[order[i]][k]); if (v) return v; }
-  return null;
-}
-
-/* v15 (Dec 3 2026): multiple floors (see v15_floors.py). A business with a team starts at a set multiple of its yearly
-   owner earnings: FLOOR_TIERS = [earnings at or above, multiple]. The whole range moves up together. */
-var FLOOR_TIERS = [[300000,2.5],[200000,2.0]], FLOOR_SKIP_TEAMS = ["solo"], FLOOR_SKIP_INDUSTRIES = ["salon", "restaurant"];
-function floorMult(sde, team, industry){
-  if (FLOOR_SKIP_TEAMS.indexOf(team) > -1 || FLOOR_SKIP_INDUSTRIES.indexOf(industry) > -1) return 0;
-  for (var i = 0; i < FLOOR_TIERS.length; i++) if (sde >= FLOOR_TIERS[i][0]) return FLOOR_TIERS[i][1];
-  return 0;
-}
-function floorLabel(m){ return "Our starting point for a business with a team and earnings at this level: {m} yearly earnings".replace("{m}", fx(m)); }
-function floorPct(k){ return Math.round((k - 1) * 100); }
-function ceilNice(v){ var step = v < 1e5 ? 5e3 : v < 1e6 ? 1e4 : v < 1e7 ? 5e4 : 1e5; return Math.ceil(v / step - 1e-9) * step; }
-
-/* ================= ESTIMATE ================= */
-function estimate(a){
-  var ind = IND[a.industry];
-  var tier = a.revenue < 1e6 ? 0 : (a.revenue <= 5e6 ? 1 : 2);
-  var sde = a.net + a.owner + (a.addbacks > 0 ? a.addbacks : 0);   // v6: refine add-backs
-  var r = {ind:ind, tier:tier, sde:sde, methods:[], adj:[], notes:[], ok:false};
-  r.prop = propInfo(a);   // v14: shown beside the range, never multiplied
-  if (!(sde > 0)) return r;
-
-  var t = clamp((sde - EBITDA_FROM) / (EBITDA_FULL - EBITDA_FROM), 0, 1);
-  var margin = a.revenue > 0 ? sde / a.revenue : 0;
-  var m;
-
-  m = dsVal(ind, tier, 1);
-  if (m) { m = Math.min(m, SDE_CAP);
-    r.methods.push({name:"Recent sales of similar businesses", how:"Median of " + fx(m) + " yearly earnings for businesses with " + TIER_TEXT[tier] + " in revenue", value:sde * m, w:3 - 2 * t, earn:true}); }
-  m = pos(ind.rot[1]);
-  if (m) { m = Math.min(m, SDE_CAP);
-    r.methods.push({name:"Industry rule of thumb", how:fx(m) + " yearly earnings, a common pricing guide for this industry", value:sde * m, w:2 - t, earn:true}); }
-  if (t > 0) {
-    var eb = sde - MANAGER_SALARY;
-    var ems = [dsVal(ind, tier, 2), pos(ind.rot[2])].filter(Boolean).map(function(x){ return Math.min(x, EBITDA_CAP); });
-    if (eb > 0 && ems.length) { m = avg(ems); r.ebitda = eb;
-      r.methods.push({name:"Larger-company method", how:fx(m) + " adjusted EBITDA of " + short(eb) + ", your earnings after paying a manager " + short(MANAGER_SALARY), value:eb * m, w:4 * t, earn:true}); }
-  }
-  var earnVals = r.methods.map(function(x){ return x.value; });
-  var rs = [dsVal(ind, tier, 0), pos(ind.rot[0])].filter(Boolean);
-  if (rs.length) {
-    m = Math.min(avg(rs), SALES_CAP);
-    var rv = a.revenue * m, capped = false;
-    if (earnVals.length && rv > avg(earnVals) * 1.6) { rv = avg(earnVals) * 1.6; capped = true; }
-    r.methods.push({name:"Share of annual revenue", how:pct(m) + " of yearly revenue" + (capped ? ", limited because earnings are low for this revenue" : ""), value:rv, w:margin < 0.10 ? 0.25 : 1});
-  }
-  if (!r.methods.length) return r;
-
-  var sw = 0, sv = 0, minV = Infinity, maxV = 0;
-  r.methods.forEach(function(x){ sw += x.w; sv += x.value * x.w; minV = Math.min(minV, x.value); maxV = Math.max(maxV, x.value); });
-  var mid = sv / sw;
-  var lo = Math.min(Math.max(minV, mid * 0.85), mid * 0.92);
-  var hi = Math.max(Math.min(maxV, mid * 1.15), mid * 1.08);
-  r.baseLo = lo; r.baseHi = hi;
-
-  var tm = TEAM[a.team];
-  r.adj.push({label:tm.adj, f:tm.f});
-  var sName = STATE_NAME[a.state] || a.state;
-  if (STRONG_DEMAND.indexOf(a.state) > -1) r.adj.push({label:sName + ": strong buyer demand", f:LOC_UP});
-  else if (SMALL_POOL.indexOf(a.state) > -1) r.adj.push({label:sName + ": smaller pool of buyers", f:LOC_DOWN});
-  else r.adj.push({label:sName + ": typical buyer demand", f:1});
-  if (a.gross != null && ind.gp && a.revenue > 0) {
-    var gm = a.gross / a.revenue * 100, d = gm - ind.gp;
-    r.adj.push({label:"Gross margin of " + Math.round(gm) + "% vs. about " + Math.round(ind.gp) + "% for the industry", f:d >= 10 ? 1.04 : d <= -10 ? 0.96 : 1});
-  }
-  var f = 1; r.adj.forEach(function(x){ f *= x.f; });
-
-  r.floorM = a.noFloor ? 0 : floorMult(sde, a.team, a.industry);   // v15
-  if (r.floorM && roundNice(lo * f) < r.floorM * sde) {   // judged on the rounded low end, the number the owner sees
-    var fk = Math.max(1, r.floorM * sde / (lo * f));
-    r.floor = {m:r.floorM, k:fk, lo:roundNice(lo * f), hi:roundNice(hi * f)};   // the model's range before the floor, for the team's Notes
-    if (floorPct(fk) >= 1) r.adj.push({label:floorLabel(r.floorM), f:fk, floor:true});
-    f *= fk;
-  }
-  r.lo = roundNice(lo * f); r.mid = roundNice(mid * f); r.hi = roundNice(hi * f);
-  if (r.floorM && r.lo < r.floorM * sde) r.lo = ceilNice(r.floorM * sde);
-  r.ok = true;
-
-  if (a.net < 0) r.notes.push({text:"The business shows a loss on paper, but what it pays you counts as earnings to a buyer. That is why there is still a value here."});
-  if (a.ownBand && OWN_BANDS[a.ownBand] && OWN_BANDS[a.ownBand].unsure) r.notes.push({text:"You were not sure what the business pays you, so your own pay is not counted yet. If the business pays you a salary or covers personal costs, your range is likely higher. An advisor can add it on a call."});
-  if (sde < 60000) r.notes.push({text:"At this level of earnings, buyers also look closely at equipment, customer lists and location. We are glad to go over those with you."});
-  if (margin > 0.6) r.notes.push({text:"Your earnings are a large share of revenue. That can happen, but it is worth double-checking the figures you entered."});
-  if (r.prop) r.notes.push({prop:true, text:propNote(r.prop)});   // v14: printed in the report; the result screen shows its own block
-  return r;
-}
 
 /* ================= DOM SETUP ================= */
 var LIVE = !!FORM_ENDPOINT;
@@ -2549,45 +2436,27 @@ $("email").addEventListener("change", function(){   // leaving the box, or fille
 });
 
 /* ================= SUBMIT ================= */
-function revBucket(v){ return v < 1e6 ? "Under $1M" : v < 5e6 ? "$1M – $5M" : v < 1e7 ? "$5M – $10M" : v < 2.5e7 ? "$10M – $25M" : "$25M+"; }
 
-function buildPayload(a, r, leadId){
-  var wants = [];
-  if (a.wantVal) wants.push("complimentary valuation");
-  if (a.wantLender) wants.push("lender pre-qualification");
-  var fit = callFit(a), hot = fit;   // v7: every owner at the call threshold is HIGH
-  var lines = [
-    "[" + SOURCE_LABEL + "] Lead priority: " + (hot ? "HIGH" : "Normal"),
-    "Business: " + (a.bizName || "(not given)") + " | " + (STATE_NAME[a.state] || a.state),
-    "Industry: " + r.ind.label + " | Team: " + TEAM[a.team].label,
-    "Avg revenue: " + (REV_BANDS[a.revBand] ? revLabel(a) + " (range picked; " + money(a.revenue) + " used in the estimate)" : money(a.revenue)) + (a.gross != null ? " | Gross profit: " + money(a.gross) + " (" + Math.round(a.gross / a.revenue * 100) + "%)" : ""),
-    "Net income: " + (NET_BANDS[a.netBand] ? netLabel(a) + " (range picked; " + money(a.net) + " used)" : money(a.net)) + " | Owner pay: " + (OWN_BANDS[a.ownBand] ? ownLabel(a) + (OWN_BANDS[a.ownBand].fixed ? "" : " (range picked; " + money(a.owner) + " used)") : money(a.owner)) + " | SDE: " + (bandApprox(a) ? "about " : "") + money(r.sde),
-    r.ok ? "Estimate shown: " + money(r.lo) + " – " + money(r.hi) + " (mid " + money(r.mid) + "; " + fx(r.lo / r.sde) + "–" + fx(r.hi / r.sde) + " SDE)"
-         : "Estimate shown: none (net income + owner pay is not positive)",
-    "Asked for: " + ($("reportMode").value === "email" ? "Preliminary Value Report by email (sent automatically by the bridge)" : "Book a call; complimentary Broker's Opinion of Value after the call"),
-    "Call offer: " + (fit ? (revFit(a) ? "shown (revenue " + money(CALL_MIN_REVENUE) + " or more)" : "shown (owns the property, put at " + r.prop.label + "; revenue under " + money(CALL_MIN_REVENUE) + ")") : "hidden (revenue under " + money(CALL_MIN_REVENUE) + "); report only"),
-    "Lead ID: " + leadId
-  ];
-  var pp = r.prop;   // v14: after the "Estimate shown" line
-  if (pp) lines.splice(6, 0,
-    "Property: owner also owns the building or land | Value: " + (pp.known ? pp.label + " (" + (pp.src ? pp.src.label : "source not given") + "; " + money(pp.mid) + " midpoint)" : "not sure")
-      + (pp.known && r.ok ? " | Business mid + property: about " + money(r.mid + pp.mid) + ", before any rent adjustment" : ""),
-    "Rent check: real estate is NOT in the estimate shown. If the business pays the owner little or no rent, SDE above is overstated; ask on the first call.");
-  if (r.ok && r.floor) lines.splice(6, 0, "Floor applied: " + fx(r.floor.m).replace("×", "x") + " owner earnings (model range before the floor: " + money(r.floor.lo) + " – " + money(r.floor.hi) + ")");   // v15
-  var mn = mailNote(a); if (mn) lines.push(mn);   // v18
-  var tr = Object.keys(TRACK).map(function(k){ return k + "=" + TRACK[k]; }).join(" ");
-  if (tr) lines.push("Tracking: " + tr);
+/* The answers our server needs to work out the range. The range, the notes for the team and the report are made there. */
+function calcAsk(a){
+  var q = {label:SOURCE_LABEL, mail:mailNote(a), track:Object.keys(TRACK).map(function(k){ return k + "=" + TRACK[k]; }).join(" ")};
+  ["industry","state","team","bizName","revBand","revenue","gross","net","owner","netBand","ownBand","prop","propBand","propSrc","wantVal","wantLender"].forEach(function(k){ q[k] = a[k]; });
+  return q;
+}
+function calcTake(a, v){ if (!v) return null; v.prop = propInfo(a); return v; }   // the building is shown beside the range, never in it
+function calcWait(need, go){ setTimeout(go, Math.max(0, need - (Date.now() - PAGE_LOADED))); }   // the server ignores posts that come too fast
+function calcFail(out){   // no range came back: say so on the step the owner is on, and keep the answers
+  var box = $("calcErr"), row = cur === 3 ? $("submitBtn").parentNode : steps[cur].querySelector(".actions");
+  if (!box) { box = el("p", "form-err"); box.id = "calcErr"; box.setAttribute("role", "alert"); }
+  box.textContent = out && out.limit ? "That is a lot of versions in a short time, so the calculator is taking a break. Call (561) 765-2303 and we\u2019ll go over the numbers with you." : "We couldn\u2019t work out your range just now. Your answers are still here. Please try again in a moment, or call (561) 765-2303.";
+  row.parentNode.insertBefore(box, row); box.hidden = false;
+}
+function buildPayload(a, leadId){
   return {
-    fname:a.fname, lname:a.lname, email:a.email, phone:a.phone,
-    industry:r.ind.label, state:STATE_NAME[a.state] || a.state, employees:TEAM[a.team].bucket,
-    revenue:revBucket(a.revenue), timeline:a.timeline, notes:lines.join("\n"),
+    fname:a.fname, lname:a.lname, email:a.email, phone:a.phone, timeline:a.timeline,
+    industry:IND[a.industry].label,
     source:(window.icusaSource ? window.icusaSource() : "Website"), sms_consent:a.sms && a.phone ? "yes" : "", company:a.company,
-    report:$("reportMode").value, lead_id:leadId, page:PAGE_PATH,
-    est:{ok:r.ok, industry:r.ind.label, state:STATE_NAME[a.state] || a.state, team:TEAM[a.team].label, revenue:a.revenue, revLabel:revLabel(a), gross:a.gross, net:a.net, owner:a.owner, netLabel:netLabel(a), ownerLabel:ownLabel(a), approx:bandApprox(a), prop:(r.prop ? {known:r.prop.known, label:r.prop.label, mid:r.prop.mid, source:r.prop.src ? r.prop.src.label : ""} : null), sde:r.sde,
-         lo:r.lo, mid:r.mid, hi:r.hi, baseLo:r.ok ? roundNice(r.baseLo) : 0, baseHi:r.ok ? roundNice(r.baseHi) : 0,
-         methods:(r.methods || []).map(function(x){ return {name:x.name, value:roundNice(x.value), how:x.how}; }),
-         adj:(r.adj || []).map(function(x){ return {label:x.label, pct:Math.round((x.f - 1) * 100)}; }),
-         notes:(r.notes || []).map(function(n){ return n.text; })},
+    report:$("reportMode").value, lead_id:leadId, page:PAGE_PATH, calc:calcAsk(a),
     elapsed:Date.now() - PAGE_LOADED, "cf-turnstile-response":tsToken, ts_status:(tsToken ? "ok" : (tsFallback ? "fallback" : "none"))
   };
 }
@@ -2595,22 +2464,17 @@ function buildPayload(a, r, leadId){
 function submitNow(){
   var err = $("formErr"); err.hidden = true;
   for (var i = 0; i < 4; i++) { if (!validate(i)) { if (i !== cur) { show(i); validate(i); } return; } }
-  var a = collect(), r = estimate(a);
+  if ($("calcErr")) $("calcErr").hidden = true;
+  var a = collect(), r = null;
   var prev = prevLead(a), leadId = "vc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);   // v17: prev = this owner's earlier lead
   LAST.leadId = prev || leadId;
   if (!callFit(a)) $("reportMode").value = "email";
-  var payload = buildPayload(a, r, leadId);
+  var payload = buildPayload(a, leadId);
   if (prev) {
-    payload.prev_id = prev; payload.rerun = playText(a, r);
+    payload.prev_id = prev; payload.calc.cmp = playCmp(a);
     if (callFit(a) && !qualifiedSeen) { qualifiedSeen = true; px("trackCustom", "EstimatorQualified"); }   // step 4 is skipped, so count it here (once per page, as before)
   }
 
-  if (!LIVE) {
-    var shown = {}; Object.keys(payload).forEach(function(k){ if (k !== "cf-turnstile-response" && k !== "company") shown[k] = payload[k]; });
-    if ($("payloadOut")) $("payloadOut").textContent = JSON.stringify(shown, null, 2);
-    playSaved(a, r, prev || leadId, !!prev, prev); renderResult(a, r, false, prev ? {ok:true, emailed:false, mailed:true} : null);
-    return;
-  }
   if (!prev && TURNSTILE_SITEKEY && !tsToken && !tsFallback) {
     // v19: never leave the owner stuck. Wait up to 8 s for Turnstile, then send anyway.
     if (!blockedFired) { blockedFired = true; px("trackCustom", "EstimatorBlocked", {reason:"turnstile"}); }
@@ -2624,19 +2488,22 @@ function submitNow(){
   }
   var btn = cur === 2 ? steps[2].querySelector("[data-next]") : $("submitBtn"), label = btn.textContent, retry = false;
   btn.disabled = true; btn.textContent = prev ? "Calculating your new range…" : "Calculating your range…";
-  fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify(payload)})
+  calcWait(3500, function(){ payload.elapsed = Date.now() - PAGE_LOADED; fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify(payload)})
     .then(function(res){ return res.json().catch(function(){ return {ok:res.ok}; }); })
     .then(function(out){
       var saved = !!(out && out.ok), redo = saved && !!out.rerun;
       if (prev && !saved && out && out.unknown) { retry = true; return; }   // the bridge no longer has the earlier try: send this one as a new lead, with the captcha
-      if (saved) playSaved(a, r, redo && prev ? prev : leadId, redo, prev);
+      r = calcTake(a, out && out.r);
+      if (r && out.key) LAST.key = out.key;
+      if (saved && r) playSaved(a, r, redo && prev ? prev : leadId, redo, prev);
       if (redo) { if (window.gtag) { try { window.gtag("event", "EstimatorRerun", {}); } catch (e) {} } }
       else if (saved) { px("track", "Lead", {content_name:"Business value estimate"}, {eventID:leadId}); px("trackCustom", $("reportMode").value === "email" ? "ReportByEmail" : "BookCallIntent"); }
       else px("trackCustom", "EstimatorSendFailed", {ts:payload.ts_status});
+      if (!r) { calcFail(out); return; }
       renderResult(a, r, !saved && !prev, redo || (prev && !saved) ? {ok:saved, emailed:!!(out && out.emailed), mailed:!!(out && out.mailed), sent:!!(out && out.sent)} : null);
     })
-    .catch(function(){ px("trackCustom", "EstimatorSendFailed", {ts:payload.ts_status, net:1}); renderResult(a, r, !prev, prev ? {ok:false} : null); })
-    .then(function(){ btn.disabled = false; btn.textContent = label; resetTs(); if (retry) { PLAY.noPrev = true; show(3); submitNow(); } });
+    .catch(function(){ px("trackCustom", "EstimatorSendFailed", {ts:payload.ts_status, net:1}); calcFail(null); })
+    .then(function(){ btn.disabled = false; btn.textContent = label; resetTs(); if (retry) { PLAY.noPrev = true; show(3); submitNow(); } }); });
 }
 form.addEventListener("submit", function(e){ e.preventDefault(); if (cur < 3) next(); else mailSend(); });
 
@@ -2701,7 +2568,7 @@ function renderResult(a, r, sendFailed, again){   // again (v17): {ok, emailed, 
     var adj = $("rAdj"); adj.innerHTML = "";
     r.adj.forEach(function(x){
       var li = el("li"); li.appendChild(el("span", null, x.label));
-      var p = Math.round((x.f - 1) * 100);
+      var p = x.pct;
       li.appendChild(el("span", "pill" + (p > 0 ? " up" : p < 0 ? " down" : ""), p === 0 ? "No change" : (p > 0 ? "+" : "−") + Math.abs(p) + "%"));
       adj.appendChild(li);
     });
@@ -2728,9 +2595,8 @@ function renderResult(a, r, sendFailed, again){   // again (v17): {ok, emailed, 
 
 
 /* ===== v6 (Nov 2 2026): refine my estimate ===== */
-var REFINE = {"trend":{"q":"Over the last three years, revenue has been","opts":{"up10":{"f":1.06,"label":"Growing 10% a year or more","adj":"Revenue growing 10%+ a year","t":"Keep the growth documented","tip":"Buyers pay a premium for a clear upward trend and lenders underwrite on the latest year. Keep monthly P&Ls that show it."},"up":{"f":1.03,"label":"Growing a little","adj":"Revenue growing","t":null,"tip":null},"flat":{"f":1.0,"label":"About flat","adj":"Revenue flat","t":null,"tip":null},"down":{"f":0.92,"label":"Down somewhat","adj":"Revenue declining","t":"Settle the decline with data","tip":"Buyers price a declining business on the trend, not the three-year average. Show what caused it and what reversed it, or wait for two better quarters before going to market."},"down15":{"f":0.85,"label":"Down 15% or more","adj":"Revenue down 15%+","t":"Reverse the decline before you sell","tip":"A steep decline is the hardest thing to price around. Buyers and lenders will assume it continues unless the latest months prove otherwise. Fix it first, then sell."}}},"recurring":{"q":"How much of your revenue is recurring or under contract (service agreements, maintenance plans, retainers, subscriptions)?","opts":{"r0":{"f":1.0,"label":"Under 10%","adj":"Little recurring revenue","t":"Build some recurring revenue","tip":"Even a simple maintenance plan or service agreement turns one-time jobs into recurring revenue, the thing buyers pay the most for. A year of it shows up in the price."},"r10":{"f":1.03,"label":"10 to 30%","adj":"Some recurring revenue","t":null,"tip":null},"r30":{"f":1.06,"label":"30 to 60%","adj":"Strong recurring revenue","t":"Protect the recurring base","tip":"Put the agreements in writing with auto-renewal and make sure they transfer to a new owner. Buyers verify every one."},"r60":{"f":1.1,"label":"Over 60%","adj":"Mostly recurring revenue","t":"Protect the recurring base","tip":"Put the agreements in writing with auto-renewal and make sure they transfer to a new owner. This is the strongest thing in your valuation."}}},"concentration":{"q":"Your largest customer is about what share of sales?","opts":{"c10":{"f":1.02,"label":"Under 10%","adj":"No customer concentration","t":null,"tip":null},"c20":{"f":1.0,"label":"10 to 20%","adj":"Mild customer concentration","t":null,"tip":null},"c35":{"f":0.94,"label":"20 to 35%","adj":"One customer at 20-35% of sales","t":"Reduce customer concentration","tip":"Buyers and SBA lenders discount a business where one customer is above 20% of sales. A written contract with that customer, or two new accounts of real size, narrows the gap."},"c35p":{"f":0.88,"label":"Over 35%","adj":"One customer above 35% of sales","t":"Reduce customer concentration","tip":"Above 35% most lenders will not finance the full price and many buyers walk. A multi-year contract with that customer helps; diversifying before the sale helps more."}}},"owner":{"q":"If you stepped away for a month, what would happen?","opts":{"runs":{"f":1.06,"label":"It would run fine; a manager handles day to day","adj":"Runs without the owner","t":"Keep the manager","tip":"A business that runs without the owner is what every buyer wants. Make sure your manager will stay through a transition; a stay bonus is cheap insurance."},"mostly":{"f":1.02,"label":"It would run, with a few calls to me","adj":"Mostly runs without the owner","t":null,"tip":null},"staff":{"f":0.97,"label":"Things would slip; I run it day to day","adj":"Owner runs day to day","t":"Make the business run without you","tip":"Document your processes and give one person authority over scheduling, customers and cash. Buyers pay for a business that does not need its owner."},"me":{"f":0.88,"label":"It would stop; customers, licenses or key relationships depend on me","adj":"Depends on the owner","t":"Move relationships and licenses off you","tip":"This is the single biggest discount buyers apply. Start moving customer relationships to a second person now, and if a license is in your name, plan how it transfers to a buyer."}}},"staff":{"q":"Your key people (managers, lead techs, top producers)","opts":{"long":{"f":1.03,"label":"Most have been with me 3+ years","adj":"Long-tenured key people","t":null,"tip":null},"mixed":{"f":1.0,"label":"A mix of long-time and newer people","adj":"Mixed staff tenure","t":null,"tip":null},"new":{"f":0.96,"label":"Mostly new, or I have had turnover","adj":"New team or turnover","t":"Lock in your key people","tip":"Buyers worry a team will leave with the owner. Simple retention agreements or stay bonuses for your two or three key people take that risk off the table."}}},"books":{"q":"Your books and tax returns","opts":{"cpa":{"f":1.03,"label":"Match, and a CPA prepares them","adj":"Clean books, CPA-prepared","t":null,"tip":null},"mostly":{"f":0.95,"label":"Mostly match; some cash or unrecorded items","adj":"Some unrecorded income","t":"Get everything on the books","tip":"Buyers can only pay for income they can verify, and lenders only finance what is on the tax return. Run everything through the books for two years before you sell."},"messy":{"f":0.9,"label":"Would need a cleanup before anyone looks","adj":"Books need a cleanup","t":"Clean up the books first","tip":"A cleanup with your CPA is the highest-return thing you can do before a sale: earnings a buyer cannot verify are priced at zero."}}},"years":{"q":"How long has the business been operating?","opts":{"y3":{"f":0.92,"label":"Under 3 years","adj":"Under 3 years of history","t":"Build three years of returns","tip":"Most buyers and every SBA lender want three years of tax returns. Value firms up with each year of history, so the timing of a sale matters."},"y10":{"f":1.0,"label":"3 to 10 years","adj":"3-10 years in business","t":null,"tip":null},"y10p":{"f":1.03,"label":"More than 10 years","adj":"10+ years in business","t":null,"tip":null}}},"premises":{"q":"Your location","opts":{"own":{"f":1.0,"label":"I own the real estate","adj":"Owns the real estate","t":"Decide what to do with the real estate","tip":"The real estate is valued separately from the business and is not in this range. Selling it or keeping it is a separate decision that affects your price and your taxes. Talk to your accountant early. We take care of the real estate side too. Where a state requires a real estate license we don\u2019t hold, a licensed co-broker handles it."},"lease5":{"f":1.0,"label":"Leased, 3+ years left or renewal options","adj":"Lease in place","t":null,"tip":null},"lease2":{"f":0.95,"label":"Leased, under 2 years left, or month to month","adj":"Short lease","t":"Extend the lease before you sell","tip":"Buyers and lenders want a lease that covers the loan term, usually 10 years with options. Negotiate the extension before you go to market, not during due diligence."},"none":{"f":1.0,"label":"No fixed premises or home-based","adj":"No premises risk","t":null,"tip":null}}}};
+var REFINE = {"trend":{"q":"Over the last three years, revenue has been","opts":{"up10":{"label":"Growing 10% a year or more"},"up":{"label":"Growing a little"},"flat":{"label":"About flat"},"down":{"label":"Down somewhat"},"down15":{"label":"Down 15% or more"}}},"recurring":{"q":"How much of your revenue is recurring or under contract (service agreements, maintenance plans, retainers, subscriptions)?","opts":{"r0":{"label":"Under 10%"},"r10":{"label":"10 to 30%"},"r30":{"label":"30 to 60%"},"r60":{"label":"Over 60%"}}},"concentration":{"q":"Your largest customer is about what share of sales?","opts":{"c10":{"label":"Under 10%"},"c20":{"label":"10 to 20%"},"c35":{"label":"20 to 35%"},"c35p":{"label":"Over 35%"}}},"owner":{"q":"If you stepped away for a month, what would happen?","opts":{"runs":{"label":"It would run fine; a manager handles day to day"},"mostly":{"label":"It would run, with a few calls to me"},"staff":{"label":"Things would slip; I run it day to day"},"me":{"label":"It would stop; customers, licenses or key relationships depend on me"}}},"staff":{"q":"Your key people (managers, lead techs, top producers)","opts":{"long":{"label":"Most have been with me 3+ years"},"mixed":{"label":"A mix of long-time and newer people"},"new":{"label":"Mostly new, or I have had turnover"}}},"books":{"q":"Your books and tax returns","opts":{"cpa":{"label":"Match, and a CPA prepares them"},"mostly":{"label":"Mostly match; some cash or unrecorded items"},"messy":{"label":"Would need a cleanup before anyone looks"}}},"years":{"q":"How long has the business been operating?","opts":{"y3":{"label":"Under 3 years"},"y10":{"label":"3 to 10 years"},"y10p":{"label":"More than 10 years"}}},"premises":{"q":"Your location","opts":{"own":{"label":"I own the real estate"},"lease5":{"label":"Leased, 3+ years left or renewal options"},"lease2":{"label":"Leased, under 2 years left, or month to month"},"none":{"label":"No fixed premises or home-based"}}}};
 var REFINE_ORDER = ["trend", "recurring", "concentration", "owner", "staff", "books", "years", "premises"];
-var REFINE_MIN = 0.65, REFINE_MAX = 1.35;
 var LAST = {};
 // ---- v17 (Dec 21 2026): play with the numbers, one file per owner (see v17_play.py) ----
 // Another try by an owner whose lead is already saved goes to the same file: no second lead, no second report email.
@@ -2751,7 +2617,7 @@ function prevLead(a){   // the lead this try belongs to, or "" for a first run
   return s && s.leadId && s.a && sameFile(s.a, a) && Date.now() - s.t < PLAY_HOURS * 36e5 ? s.leadId : "";
 }
 function playBase(){   // the numbers to compare with: the first run on this page, or the last one saved on this device
-  if (!PLAY.first) { var s = playSession(); try { if (s && s.a) PLAY.first = {a:s.a, r:estimate(s.a), back:true}; } catch (e) {} }
+  if (!PLAY.first) { var s = playSession(); try { if (s && s.a) if (s.r) PLAY.first = {a:s.a, r:calcTake(s.a, s.r), back:true}; } catch (e) {} }
   return PLAY.first;
 }
 function playDiff(p, a, r){   // what changed: [question, before, after]
@@ -2768,6 +2634,9 @@ function playDiff(p, a, r){   // what changed: [question, before, after]
   return d;
 }
 function playLine(d){ return d[0] + ": " + d[2] + " (was " + d[1] + ")"; }
+function playCmp(a){   // what changed, for the team's line; the server puts the range in front (null = it writes its own)
+  var p = playBase(); return p ? {back:!!p.back, ch:playDiff(p, a, {ind:IND[a.industry]})} : null;
+}
 function playText(a, r){   // one line for the team; the bridge adds the time and the number of the try ("" = the bridge writes its own)
   var p = playBase(), ch; if (!p) return "";
   ch = playDiff(p, a, r);
@@ -2778,7 +2647,7 @@ function playSaved(a, r, id, redo, prev){   // a run was saved: a new file, or o
   if (!redo) PLAY.first = {a:a, r:r};
   else if (!prev) PLAY.first = null;   // the bridge knew the email from another page or device: nothing here to compare with
   PLAY.again = redo; PLAY.noPrev = false; PLAY.unsaved = ""; LAST.leadId = id;
-  saveSession(a, id); progDone();
+  saveSession(a, id, r); progDone();
 }
 function playNotes(ul, a, r, again){   // on the result screen: how this try compares, and what changed
   PLAY.again = true;
@@ -2801,7 +2670,7 @@ function playMsg(req, a, r, again){   // the "saved" line under the range of ano
   if (again.emailed) { req.textContent = "Saved. Your Preliminary Value Report is on its way to " + a.email + "."; return; }
   if (again.sent) req.textContent = "We emailed the report with these numbers to " + a.email + ". Look in the promotions or spam folder too.";   // the same answers again: often an owner who can't find the report
   else req.textContent = "Saved to your file." + (again.mailed ? " The report we emailed has your earlier numbers." : "");
-  if (r.ok) mailLink(req, function(){ return buildPayload(a, r, LAST.leadId); }, again.sent);
+  if (r.ok) mailLink(req, function(){ return {calc:calcAsk(a)}; }, again.sent);
 }
 function playTip(keep){   // the line under the two buttons
   var all = keep && REFINE_ORDER.every(function(k){ return !!document.querySelector('input[name="rf_' + k + '"]:checked'); });
@@ -2813,7 +2682,7 @@ function mailLink(box, make, sent){   // "Email me this version": the report for
   b.addEventListener("click", function(){
     b.disabled = true; b.textContent = "Sending…";
     if (!LIVE) { done(true); return; }
-    fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify({emailme:1, lead_id:LAST.leadId, page:PAGE_PATH, est:make().est, elapsed:Date.now() - PAGE_LOADED})})
+    fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify({emailme:1, lead_id:LAST.leadId, key:LAST.key || "", page:PAGE_PATH, calc:make().calc, elapsed:Date.now() - PAGE_LOADED})})
       .then(function(res){ return res.json().catch(function(){ return {ok:res.ok}; }); })
       .then(function(out){ done(!!(out && out.ok)); })
       .catch(function(){ done(false); });
@@ -2826,7 +2695,7 @@ $("tryTop").addEventListener("click", function(){ playEdit(1); });   // v19
 $("tryOther2").addEventListener("click", function(){ playEdit(1); });
 $("playBack").addEventListener("click", function(){ form.hidden = true; result.hidden = false; try { $("rRange").focus({preventScroll:true}); } catch (e) { $("rRange").focus(); } keepCardInView(); });
 // Healthcare wording (Nov 17 2026, see v6_refine.py): practice industries get four questions in a practice owner's terms.
-var REFINE_HC = {"recurring":{"q":"Where do most of your collections come from?","opts":{"r0":{"f":1.0,"label":"Mostly Medicare or Medicaid","adj":"Payer mix: mostly Medicare or Medicaid","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."},"r10":{"f":1.0,"label":"A mix of government and commercial payers","adj":"Payer mix: government and commercial","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."},"r30":{"f":1.0,"label":"Mostly commercial insurance","adj":"Payer mix: mostly commercial insurance","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."},"r60":{"f":1.0,"label":"Mostly private pay","adj":"Payer mix: mostly private pay","t":"Have your payer mix ready","tip":"Buyers and lenders verify payer mix before anything else. A collections report by payer for the last three years answers the question before it is asked."}}},"concentration":{"q":"Your largest referral source or contract is about what share of revenue?","opts":{"c10":{"f":1.02,"label":"Under 10%","adj":"No referral concentration","t":null,"tip":null},"c20":{"f":1.0,"label":"10 to 20%","adj":"Mild referral concentration","t":null,"tip":null},"c35":{"f":0.94,"label":"20 to 35%","adj":"One referral source at 20-35% of revenue","t":"Widen your referral base","tip":"Buyers and lenders discount a practice where one referral source or contract is above 20% of revenue. Two or three more referral relationships of real size before a sale narrow the gap."},"c35p":{"f":0.88,"label":"Over 35%","adj":"One referral source above 35% of revenue","t":"Widen your referral base","tip":"Above 35% many lenders will not finance the full price, because the revenue can leave with one relationship. Widening the referral base before the sale is the fix."}}},"owner":{"q":"How many of the practice’s visits or procedures do you personally perform?","opts":{"runs":{"f":1.06,"label":"Under 25%; other providers carry the caseload","adj":"Other providers carry the caseload","t":"Keep your providers","tip":"A practice that does not depend on the owner’s own caseload is what buyers want. Make sure your providers will stay through a transition; employment agreements and a stay bonus are cheap insurance."},"mostly":{"f":1.02,"label":"25 to 50%","adj":"Owner sees a minority of the patients","t":null,"tip":null},"staff":{"f":0.97,"label":"50 to 75%","adj":"Owner sees most of the patients","t":"Shift caseload to other providers","tip":"Buyers pay for visits that continue after you step back. Adding a provider, or moving part of your caseload to one, before a sale raises what they will pay."},"me":{"f":0.88,"label":"Over 75%; patients come to see me","adj":"Practice depends on the owner","t":"Reduce how much depends on you","tip":"This is the single biggest discount buyers apply to a practice. Plan a longer transition, and start moving patients and referral relationships to another provider now."}}},"staff":{"q":"Your providers and clinical staff","opts":{"long":{"f":1.03,"label":"Most have been with me 3+ years","adj":"Long-tenured providers","t":null,"tip":null},"mixed":{"f":1.0,"label":"A mix of long-time and newer people","adj":"Mixed provider tenure","t":null,"tip":null},"new":{"f":0.96,"label":"Mostly new, or I have had turnover","adj":"New providers or turnover","t":"Lock in your providers","tip":"Buyers worry that clinicians will leave with the owner. Employment agreements and stay bonuses for your key providers take that risk off the table."}}}}, HC_IND = ["medical", "dental"], HC_CANT = {"recurring": "<strong>Payer mix.</strong> Buyers and lenders verify where your collections come from before anything else.", "concentration": "<strong>Referral concentration.</strong> One referral source or contract above 20% of revenue worries buyers and lenders."}, HC_TEASER = "Payer mix, how much depends on you, your providers and your add-backs";
+var REFINE_HC = {"recurring":{"q":"Where do most of your collections come from?","opts":{"r0":{"label":"Mostly Medicare or Medicaid"},"r10":{"label":"A mix of government and commercial payers"},"r30":{"label":"Mostly commercial insurance"},"r60":{"label":"Mostly private pay"}}},"concentration":{"q":"Your largest referral source or contract is about what share of revenue?","opts":{"c10":{"label":"Under 10%"},"c20":{"label":"10 to 20%"},"c35":{"label":"20 to 35%"},"c35p":{"label":"Over 35%"}}},"owner":{"q":"How many of the practice’s visits or procedures do you personally perform?","opts":{"runs":{"label":"Under 25%; other providers carry the caseload"},"mostly":{"label":"25 to 50%"},"staff":{"label":"50 to 75%"},"me":{"label":"Over 75%; patients come to see me"}}},"staff":{"q":"Your providers and clinical staff","opts":{"long":{"label":"Most have been with me 3+ years"},"mixed":{"label":"A mix of long-time and newer people"},"new":{"label":"Mostly new, or I have had turnover"}}}}, HC_IND = ["medical", "dental"], HC_CANT = {"recurring": "<strong>Payer mix.</strong> Buyers and lenders verify where your collections come from before anything else.", "concentration": "<strong>Referral concentration.</strong> One referral source or contract above 20% of revenue worries buyers and lenders."}, HC_TEASER = "Payer mix, how much depends on you, your providers and your add-backs";
 var REFINE_BASE = JSON.parse(JSON.stringify(REFINE)), HC_SAVED = null, refineIsHc = false;
 function refineVariant(ind){
   var hc = HC_IND.indexOf(ind) > -1;
@@ -2845,10 +2714,10 @@ function refineVariant(ind){
   $("cantConc").innerHTML = hc ? HC_CANT.concentration : HC_SAVED.concentration;
   $("teaserWhat").textContent = hc ? HC_TEASER : HC_SAVED.teaser;
 }
-function saveSession(a, leadId){
+function saveSession(a, leadId, r){
   try {
     var s = {}; Object.keys(a).forEach(function(k){ if (k !== "company") s[k] = a[k]; });
-    localStorage.setItem("icusaEst", JSON.stringify({v:1, leadId:leadId, a:s, mode:$("reportMode").value, t:Date.now(), again:PLAY.again ? 1 : 0}));
+    localStorage.setItem("icusaEst", JSON.stringify({v:1, leadId:leadId, a:s, r:r, key:LAST.key || "", mode:$("reportMode").value, t:Date.now(), again:PLAY.again ? 1 : 0}));
   } catch (e) {}
 }
 function refineReset(again){
@@ -2876,15 +2745,13 @@ $("rfAdd").addEventListener("blur", function(){ var v = parseMoney(this.value); 
 $("rfAdd").addEventListener("input", function(){ $("rfAdd-err").textContent = ""; });
 Array.prototype.forEach.call(document.querySelectorAll("#rRefine input[type=radio]"), function(r){ r.addEventListener("change", function(){ r.closest(".rf-q").classList.remove("invalid"); }); });
 
-function refineCompute(){
-  var a = LAST.a, r = LAST.r; if (!a) return null;
-  var items = [], fac = 1, missing = [], ans = {};
+function refineRead(){   // the nine answers and the add-backs, or null when something is missing
+  var a = LAST.a; if (!a) return null;
+  var missing = [], ans = {};
   REFINE_ORDER.forEach(function(k){
     var c = document.querySelector('input[name="rf_' + k + '"]:checked'), q = $("rfq-" + k);
     q.classList.toggle("invalid", !c);
-    if (!c) { missing.push(q); return; }
-    var o = REFINE[k].opts[c.value]; ans[k] = c.value; fac *= o.f;
-    items.push({k:k, q:REFINE[k].q, a:o.label, adj:o.adj, f:o.f, t:o.t, tip:o.tip});
+    if (!c) missing.push(q); else ans[k] = c.value;
   });
   var raw = $("rfAdd").value.trim(), add = raw === "" ? 0 : parseMoney(raw);
   var addErr = !isFinite(add) || add < 0 ? "Enter a number, or 0 if none." : add > revTop(a) ? "This can’t be more than revenue (" + money(revTop(a)) + ")." : "";
@@ -2895,42 +2762,22 @@ function refineCompute(){
     return null;
   }
   $("rfErr").hidden = true;
-  var rawFac = fac; fac = clamp(fac, REFINE_MIN, REFINE_MAX);
-  var a2 = {}; Object.keys(a).forEach(function(k){ a2[k] = a[k]; }); a2.addbacks = add; a2.noFloor = true;   // v15: floor applied below
-  var r2 = estimate(a2);
-  var out = {ans:ans, items:items, add:add, fac:fac, rawFac:rawFac, r2:r2, ok:r2.ok};
-  if (r2.ok) { out.lo = roundNice(r2.lo * fac); out.mid = roundNice(r2.mid * fac); out.hi = roundNice(r2.hi * fac); }
-  var fm2 = (r2.ok && true) ? floorMult(r2.sde, a2.team, a2.industry) : 0;   // v15
-  if (fm2 && out.lo < fm2 * r2.sde) {
-    var fk2 = Math.max(1, fm2 * r2.sde / (r2.lo * fac));
-    out.floor = {m:fm2, k:fk2, lo:out.lo, hi:out.hi};
-    out.lo = ceilNice(fm2 * r2.sde); out.mid = roundNice(r2.mid * fac * fk2); out.hi = roundNice(r2.hi * fac * fk2);
-  }
-  // The three things: the weakest answers first (biggest discount), then add-back documentation, then notes, then strengths to protect.
-  var fixes = items.filter(function(x){ return x.f < 1 && x.tip; }).sort(function(p, q){ return p.f - q.f; });
-  var notes = items.filter(function(x){ return x.f === 1 && x.tip; });
-  var keeps = items.filter(function(x){ return x.f > 1 && x.tip; }).sort(function(p, q){ return q.f - p.f; });
-  var three = fixes.map(function(x){ return {t:x.t, tip:x.tip, kind:"fix"}; });
-  if (add > 0) three.push({t:"Document your add-backs", tip:"Keep the invoice, payroll record or statement behind each of the " + money(add) + " in add-backs. Undocumented add-backs are the first thing a buyer’s lender strikes, and each dollar struck costs you two to three dollars of price.", kind:"note"});
-  notes.forEach(function(x){ three.push({t:x.t, tip:x.tip, kind:"note"}); });
-  keeps.forEach(function(x){ three.push({t:x.t, tip:x.tip, kind:"keep"}); });
-  out.three = three.slice(0, 3);
-  return out;
+  return {ans:ans, add:add};
 }
+function refineAsk(q){ var c = calcAsk(LAST.a); c.ans = q.ans; c.add = q.add; c.again = PLAY.again; c.unsaved = PLAY.unsaved; return c; }
 function refineRender(o){
   var a = LAST.a, r = LAST.r;
   var adj = $("rfAdj"); adj.innerHTML = "";
   var earn = $("rfEarn"); earn.innerHTML = ""; earn.hidden = !(o.add > 0 && o.ok);
   if (o.ok) {
     $("rfRange").textContent = short(o.lo) + " – " + short(o.hi);
-    var pc = Math.round((o.fac - 1) * 100);
     $("rfMid").textContent = (r.ok ? (PLAY.again ? "Before these answers it was " : "Your first range from four answers was ") + short(r.lo) + " – " + short(r.hi) + ". " : "With your add-backs there is now a range. ")
-      + "Midpoint about " + short(o.mid) + ", or roughly " + fx(o.lo / o.r2.sde) + " to " + fx(o.hi / o.r2.sde) + " your yearly earnings"
-      + (o.add > 0 ? " of " + money(o.r2.sde) + " including add-backs" : "") + ".";
+      + "Midpoint about " + short(o.mid) + ", or roughly " + fx(o.lo / o.sde) + " to " + fx(o.hi / o.sde) + " your yearly earnings"
+      + (o.add > 0 ? " of " + money(o.sde) + " including add-backs" : "") + ".";
     if (o.add > 0) {
       row(earn, "Earnings a buyer would count, before add-backs", money(r.sde));
       row(earn, "Plus personal and one-time expenses (your estimate)", money(o.add));
-      row(earn, "Seller’s discretionary earnings, refined", money(o.r2.sde), "total");
+      row(earn, "Seller’s discretionary earnings, refined", money(o.sde), "total");
       var li0 = el("li"); li0.appendChild(el("span", null, "Add-backs of " + money(o.add) + " raise your earnings")); li0.appendChild(el("span", "pill up", "+" + money(o.add) + " SDE")); adj.appendChild(li0);
     }
     $("rfFinal").textContent = short(o.lo) + " – " + short(o.hi);
@@ -2941,12 +2788,12 @@ function refineRender(o){
   }
   o.items.forEach(function(x){
     var li = el("li"); li.appendChild(el("span", null, x.adj));
-    var p = Math.round((x.f - 1) * 100);
+    var p = x.pct;
     li.appendChild(el("span", "pill" + (p > 0 ? " up" : p < 0 ? " down" : ""), p === 0 ? "No change" : (p > 0 ? "+" : "−") + Math.abs(p) + "%"));
     adj.appendChild(li);
   });
-  if (o.rawFac !== o.fac) { var lc = el("li"); lc.appendChild(el("span", null, "Combined adjustments are limited to " + (o.fac < 1 ? "−" : "+") + Math.round(Math.abs(o.fac - 1) * 100) + "% in this estimate")); lc.appendChild(el("span", "pill", "cap")); adj.appendChild(lc); }
-  if (o.floor && floorPct(o.floor.k) >= 1) { var lf = el("li"); lf.appendChild(el("span", null, floorLabel(o.floor.m))); lf.appendChild(el("span", "pill up", "+" + floorPct(o.floor.k) + "%")); adj.appendChild(lf); }   // v15: after the nine answers and the cap
+  if (o.cap) { var lc = el("li"); lc.appendChild(el("span", null, "Combined adjustments are limited to " + (o.pct < 0 ? "−" : "+") + Math.abs(o.pct) + "% in this estimate")); lc.appendChild(el("span", "pill", "cap")); adj.appendChild(lc); }
+  if (o.floor) { var lf = el("li"); lf.appendChild(el("span", null, o.floor.label)); lf.appendChild(el("span", "pill up", "+" + o.floor.pct + "%")); adj.appendChild(lf); }   // v15: after the nine answers and the cap
   var ol = $("rfThree"); ol.innerHTML = "";
   o.three.forEach(function(x){ var li = el("li"); li.appendChild(el("b", null, x.t)); li.appendChild(document.createTextNode(x.tip)); ol.appendChild(li); });
   var cta = $("rfCta"); cta.innerHTML = "";
@@ -2964,54 +2811,36 @@ function refineRender(o){
   try { $("rfRange").focus({preventScroll:true}); } catch (e) { $("rfRange").focus(); }
   $("rRefined").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"start"});
 }
-function refinePayload(o){
-  var a = LAST.a, r = LAST.r, r2 = o.r2;
-  var lines = ["[Refined estimate] " + new Date().toLocaleDateString("en-US") + " | 9 answers | combined adjustment " + (o.fac >= 1 ? "+" : "−") + Math.round(Math.abs(o.fac - 1) * 100) + "%" + (o.add > 0 ? " | add-backs " + money(o.add) : "")];
-  o.items.forEach(function(x){ lines.push("- " + x.q.replace(/\?$/, "") + ": " + x.a + " (" + (x.f === 1 ? "no change" : (x.f > 1 ? "+" : "−") + Math.round(Math.abs(x.f - 1) * 100) + "%") + ")"); });
-  if (PLAY.unsaved) lines.splice(1, 0, "- Main numbers used: " + PLAY.unsaved);   // v17
-  lines.push("- Add-backs (owner estimate): " + money(o.add) + (o.ok ? " | refined SDE " + money(r2.sde) : ""));
-  lines.push(o.ok ? "Refined estimate: " + money(o.lo) + " – " + money(o.hi) + " (mid " + money(o.mid) + "; was " + (r.ok ? money(r.lo) + " – " + money(r.hi) : "no range") + ")" : "Refined estimate: none (earnings still not positive)");
-  if (o.ok && o.floor) lines.push("Floor applied: " + fx(o.floor.m).replace("×", "x") + " owner earnings (refined range before the floor: " + money(o.floor.lo) + " – " + money(o.floor.hi) + ")");   // v15
-  lines.push("Three things: " + o.three.map(function(x){ return x.t; }).join(" | "));
-  return {
-    refine:1, lead_id:LAST.leadId, email:a.email, fname:a.fname, page:PAGE_PATH,
-    source:(window.icusaSource ? window.icusaSource() : "Website"), notes:lines.join("\n"),
-    answers:o.items.map(function(x){ return {q:x.q, a:x.a, pct:Math.round((x.f - 1) * 100)}; }), addbacks:o.add, factor:Math.round(o.fac * 1000) / 1000,
-    est:{ok:o.ok, industry:r.ind.label, state:STATE_NAME[a.state] || a.state, team:TEAM[a.team].label, revenue:a.revenue, revLabel:revLabel(a), gross:a.gross, net:a.net, owner:a.owner, netLabel:netLabel(a), ownerLabel:ownLabel(a), approx:bandApprox(a), prop:(r.prop ? {known:r.prop.known, label:r.prop.label, mid:r.prop.mid, source:r.prop.src ? r.prop.src.label : ""} : null), addbacks:o.add, sde:r2.sde,
-         lo:o.ok ? o.lo : 0, mid:o.ok ? o.mid : 0, hi:o.ok ? o.hi : 0, baseLo:r2.ok ? roundNice(r2.baseLo) : 0, baseHi:r2.ok ? roundNice(r2.baseHi) : 0,
-         again:PLAY.again ? 1 : 0, prevLo:r.ok ? r.lo : 0, prevHi:r.ok ? r.hi : 0, prevMid:r.ok ? r.mid : 0,
-         methods:(r2.methods || []).map(function(x){ return {name:x.name, value:roundNice(x.value), how:x.how}; }),
-         adj:(r2.adj || []).map(function(x){ return {label:x.label, pct:Math.round((x.f - 1) * 100)}; }),
-         refine:o.items.map(function(x){ return {label:x.adj, pct:Math.round((x.f - 1) * 100)}; }).concat(o.floor && floorPct(o.floor.k) >= 1 ? [{label:floorLabel(o.floor.m), pct:floorPct(o.floor.k)}] : []),
-         three:o.three.map(function(x){ return {t:x.t, tip:x.tip}; }),
-         notes:(r2.notes || []).map(function(n){ return n.text; })},
-    elapsed:Date.now() - PAGE_LOADED
-  };
+function refinePayload(q){
+  return {refine:1, lead_id:LAST.leadId, key:LAST.key || "", email:LAST.a.email, fname:LAST.a.fname, page:PAGE_PATH,
+    source:(window.icusaSource ? window.icusaSource() : "Website"), calc:refineAsk(q), elapsed:Date.now() - PAGE_LOADED};
 }
 $("refineGo").addEventListener("click", function(){
-  var o = refineCompute(); if (!o) return;
-  LAST.refined = o; px("trackCustom", "RefineDone", {pct:Math.round((o.fac - 1) * 100)});
-  refineRender(o);
-  var saved = $("rfSaved"); saved.hidden = true;
-  if (!LAST.leadId || LAST.failed) { saved.textContent = "Your refined range is on screen. We could not save it to your file, so mention it when you talk to an advisor."; saved.hidden = false; return; }
-  var payload = refinePayload(o);
-  if (!LIVE) { if ($("payloadOut")) $("payloadOut").textContent = JSON.stringify(payload, null, 2); saved.textContent = "Saved to your file (demo)."; saved.hidden = false; return; }
-  var btn = $("refineGo"); btn.disabled = true;
-  fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify(payload)})
-    .then(function(res){ return res.json().catch(function(){ return {ok:res.ok}; }); })
-    .then(function(out){
-      var ok = !!(out && out.ok);
-      if (ok && out.emailed === false && o.ok) {   // v17: one refined report by email; every version is saved
-        px("trackCustom", "RefineSaved"); saved.textContent = "Saved to your file." + (out.sent ? " The refined report we emailed has these same answers." : out.mailed ? " The refined report we emailed has your earlier answers." : "");
-        mailLink(saved, function(){ return refinePayload(o); }, out.sent);
-      }
-      else if (ok) { px("trackCustom", "RefineSaved"); saved.textContent = "Saved to your file. " + (o.ok ? "Your refined Preliminary Value Report is on its way to " + LAST.a.email + "." : "A senior advisor will go over these with you."); }
-      else saved.textContent = "Your refined range is on screen, but we could not save it just now. Mention it when you talk to an advisor, or call (561) 765-2303.";
-      saved.hidden = false;
-    })
-    .catch(function(){ saved.textContent = "Your refined range is on screen, but we could not save it just now. Mention it when you talk to an advisor."; saved.hidden = false; })
-    .then(function(){ btn.disabled = false; });
+  var q = refineRead(); if (!q) return;
+  var saved = $("rfSaved"), btn = $("refineGo"), label = btn.textContent; saved.hidden = true;
+  btn.disabled = true; btn.textContent = "Working out your refined range…";
+  calcWait(20500, function(){
+    var payload = refinePayload(q);
+    fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify(payload)})
+      .then(function(res){ return res.json().catch(function(){ return {ok:res.ok}; }); })
+      .then(function(out){
+        var ok = !!(out && out.ok), o = out && out.refined;
+        if (!o) { refineFail(out); return; }
+        if (out.key) LAST.key = out.key;
+        LAST.refined = o; px("trackCustom", "RefineDone", {pct:o.pct}); refineRender(o);
+        if (ok && out.emailed === false && o.ok) {   // v17: one refined report by email; every version is saved
+          px("trackCustom", "RefineSaved"); saved.textContent = "Saved to your file." + (out.sent ? " The refined report we emailed has these same answers." : out.mailed ? " The refined report we emailed has your earlier answers." : "");
+          mailLink(saved, function(){ return {calc:payload.calc}; }, out.sent);
+        }
+        else if (ok) { px("trackCustom", "RefineSaved"); saved.textContent = "Saved to your file. " + (o.ok ? "Your refined Preliminary Value Report is on its way to " + LAST.a.email + "." : "A senior advisor will go over these with you."); }
+        else saved.textContent = "Your refined range is on screen, but we could not save it just now. Mention it when you talk to an advisor, or call (561) 765-2303.";
+        saved.hidden = false;
+      })
+      .catch(function(){ refineFail(null); })
+      .then(function(){ btn.disabled = false; btn.textContent = label; });
+  });
 });
+function refineFail(out){ var e = $("rfErr"); e.textContent = out && out.limit ? "That is a lot of versions in a short time, so the calculator is taking a break. Call (561) 765-2303 and we\u2019ll go over the numbers with you." : "We couldn\u2019t work out your range just now. Your answers are still here. Please try again in a moment, or call (561) 765-2303."; e.hidden = false; }
 // Report email link (?r=<lead id>): restore the answers saved on this device and open Refine.
 (function restoreFromLink(){
   var id; try { id = new URLSearchParams(window.location.search).get("r"); } catch (e) { return; }
@@ -3032,7 +2861,7 @@ $("refineGo").addEventListener("click", function(){
     if (a.timeline) { var ts = $("timeline"); ts.value = a.timeline; if (ts.value !== a.timeline) { var op = document.createElement("option"); op.textContent = a.timeline; ts.appendChild(op); ts.value = a.timeline; } }
     $("reportMode").value = s.mode || "email";
   } catch (e) { return; }
-  var a1 = collect(), r1 = estimate(a1);
+  var a1 = collect(), open = function(r1){
   LAST.leadId = id; LAST.failed = false; started = true; detailsSeen = true; qualifiedSeen = true;
   sizeSeen = true; PLAY.first = {a:a1, r:r1, back:true}; PLAY.again = !!s.again;   // v17
   renderResult(a1, r1, false);
@@ -3041,6 +2870,13 @@ $("refineGo").addEventListener("click", function(){
   try { history.scrollRestoration = "manual"; } catch (e) {}
   var go = function(){ setTimeout(function(){ refineOpen(); setTimeout(function(){ try { window.scrollTo(0, $("rRefine").getBoundingClientRect().top + window.pageYOffset - 12); } catch (e) {} }, 60); }, 250); };
   if (document.readyState === "complete") go(); else window.addEventListener("load", go);
+  };
+  LAST.key = s.key || "";
+  if (s.r) { open(calcTake(a1, s.r)); return; }
+  fetch(FORM_ENDPOINT, {method:"POST", body:JSON.stringify({calc_view:1, lead_id:id, key:LAST.key, page:PAGE_PATH, calc:calcAsk(a1)})})
+    .then(function(res){ return res.json(); })
+    .then(function(out){ if (!out || !out.r) return; LAST.key = out.key || ""; saveSession(a1, id, out.r); open(calcTake(a1, out.r)); })
+    .catch(function(){});
 })();
 
 // ---- v9 (Nov 12 2026): "Call me" on the result screen (see build_landing.py) ----
