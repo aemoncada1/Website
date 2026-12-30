@@ -1126,7 +1126,7 @@ fbq('track','PageView');
   .dc-side legend{margin:0 0 10px;padding:0;font:700 .92rem/1.3 var(--dc-sans);color:var(--white)}
   .dc-side-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:540px}
   .dc-side label{position:relative;display:block;margin:0;cursor:pointer}
-  .dc-side input{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
+  .dc-side input{position:absolute;inset:0;z-index:1;opacity:0;width:100%;height:100%;margin:0;padding:0;border:0;cursor:pointer}   /* the control itself takes the tap: iPhones can drop a tap on a label while the page is still settling */
   .dc-side span{display:block;height:100%;padding:14px 16px 13px;border:1.5px solid rgba(255,255,255,.34);border-radius:12px;background:rgba(255,255,255,.08);color:var(--white);font-family:var(--dc-sans);transition:background .2s,border-color .2s}
   .dc-side b{display:block;font-size:1.12rem;line-height:1.25}
   .dc-side small{display:block;margin-top:3px;font-size:.8125rem;line-height:1.35;color:#C9D3DE}
@@ -1139,6 +1139,11 @@ fbq('track','PageView');
   .dc-ways-head h2{scroll-margin-top:104px;margin:0;font:700 1.28rem/1.3 var(--dc-sans);letter-spacing:-.005em;color:var(--white)}
   .dc-ways-head h2 span{color:var(--gold-soft);font-variant-numeric:tabular-nums}
   .dc-ways-head p{margin:0;font:400 .92rem/1.4 var(--dc-sans);color:#B4C2D1}
+  .dc-ways-txt{flex:1 1 420px;min-width:0;display:grid;gap:5px}
+  .dc-ways-price{flex:0 0 auto;min-width:0;display:flex;align-items:center;gap:12px;align-self:center}
+  .dc-ways-price label{margin:0;white-space:nowrap;font:700 .92rem/1.3 var(--dc-sans);color:var(--white)}
+  .dc-ways-price input{width:214px;min-height:50px;padding:9px 14px;border:2px solid var(--gold);border-radius:10px;background:var(--white);font:700 1.3rem var(--dc-sans);letter-spacing:-.01em;color:var(--navy);font-variant-numeric:tabular-nums}
+  .dc-ways-price input:focus-visible{outline:3px solid var(--white);outline-offset:2px}
   section.dc-sec{padding:76px 0 96px}
   section.dc-sec#calc{padding-top:0}
   .dc-ways{position:relative;z-index:3;top:-112px;margin-bottom:-112px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -1242,7 +1247,7 @@ fbq('track','PageView');
   .dc-chips.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.dc-chips.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
   .dc-chips label{display:block;margin:0;position:relative;cursor:pointer}
   .dc-chips label + label{border-left:1.5px solid var(--line-2)}
-  .dc-chips input{position:absolute;opacity:0;width:1px;height:1px;padding:0;border:0}
+  .dc-chips input{position:absolute;inset:0;z-index:1;opacity:0;width:100%;height:100%;margin:0;padding:0;border:0;cursor:pointer}
   .dc-chips span{display:block;padding:10px 2px;text-align:center;white-space:nowrap;font:600 .8125rem var(--dc-sans);color:var(--ink);transition:background .2s,color .2s}
   .dc-chips label:hover span{background:var(--paper-2)}
   .dc-chips input:checked + span{background:var(--navy);color:var(--white)}
@@ -1287,6 +1292,13 @@ fbq('track','PageView');
   .dc-eq-lead .dc-tile-n{margin:10px 0 8px;font-size:3.05rem;line-height:1}
   .dc-tile-sub{font:400 .8125rem/1.45 var(--dc-sans);color:rgba(255,255,255,.8)}
   .dc-read{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);font:400 1.06rem/1.6 Georgia,serif;color:var(--white)}
+  .dc-next{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+  .dc-next button{appearance:none;-webkit-appearance:none;margin:0;min-height:42px;padding:9px 18px;border:1.5px solid rgba(255,255,255,.42);border-radius:100px;background:transparent;font:700 .875rem/1.3 var(--dc-sans);color:var(--white);cursor:pointer;transition:background .2s,border-color .2s}
+  .dc-next button:first-child{background:var(--gold);border-color:var(--gold);color:var(--navy-900)}
+  .dc-next button:hover{border-color:var(--white)}
+  .dc-next button:focus-visible{outline:3px solid var(--white);outline-offset:2px}
+  html:not(.dc-js) .dc-next{display:none}
+  #dcTake,#dcCmpCard{scroll-margin-top:92px}
   .dc-sum-fig{margin:0;padding:22px 28px 12px}
   .dc-sum-fig figcaption{margin-bottom:14px}
 
@@ -1378,6 +1390,7 @@ fbq('track','PageView');
   .dc-btn.solid:hover{background:var(--navy-deep)}
   .dc-btn.solid.held{background:var(--white);color:var(--navy)}
   .dc-cmp-card{padding-bottom:22px}
+  .dc-again{display:none}   /* one column only: the controls are screens above, so a held deal offers the way back up */
   .dc-cmp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 20px}
   .dc-cmp-head > div{flex:1 1 260px;min-width:0}
   .dc-cmp{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);overflow-x:auto}
@@ -1424,8 +1437,8 @@ fbq('track','PageView');
   .dc-learn .row-cta{margin-top:36px;text-align:center}
 
   /* the result, kept in sight while the controls are on screen */
-  .dc-bar{appearance:none;position:fixed;left:50%;bottom:16px;z-index:60;display:flex;gap:22px;align-items:center;margin:0;padding:11px 22px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:var(--navy-900);color:var(--white);box-shadow:0 14px 34px -12px rgba(12,27,43,.75);cursor:pointer;opacity:0;pointer-events:none;transform:translate(-50%,18px);transition:opacity .25s,transform .25s}
-  .dc-bar.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  .dc-bar{appearance:none;position:fixed;left:50%;bottom:16px;z-index:60;display:flex;gap:22px;align-items:center;margin:0;padding:11px 22px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:var(--navy-900);color:var(--white);box-shadow:0 14px 34px -12px rgba(12,27,43,.75);cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,18px);transition:opacity .25s,transform .25s,visibility .25s}
+  .dc-bar.show{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0)}
   .dc-bar span{display:block;text-align:left}
   .dc-bar>span + span{padding-left:22px;border-left:1px solid rgba(255,255,255,.16)}
   .dc-bar small{display:block;white-space:nowrap;font:700 .66rem var(--dc-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-soft)}
@@ -1450,6 +1463,7 @@ fbq('track','PageView');
   }
   @media (max-width:860px){
     .dc-grid{grid-template-columns:minmax(0,1fr)}
+    .dc-cmp-card.holding .dc-again{display:inline-block}
     .dc-three{grid-template-columns:minmax(0,1fr)}
     .dc-ways{grid-template-columns:repeat(2,minmax(0,1fr))}
     .dc-key{justify-content:flex-start}
@@ -1473,6 +1487,10 @@ fbq('track','PageView');
     .dc-mail .btn{width:100%}
     .dc-ways-head{margin-top:32px;padding-top:22px}
     .dc-ways-head h2{font-size:1.12rem}
+    .dc-ways-head{gap:14px}
+    .dc-ways-txt,.dc-ways-price{flex:1 1 100%}
+    .dc-ways-price input{flex:1 1 0;width:0;min-width:0}
+    .dc-next button{flex:1 1 0;min-height:46px;padding:8px 10px}
     .dc-ways{gap:10px}
     .dc-way{padding:14px 14px 13px}
     .dc-way-nm{font-size:.7rem;letter-spacing:.1em}
@@ -1600,8 +1618,11 @@ fbq('track','PageView');
       </div>
     </div>
     <div class="dc-ways-head">
-      <h2 id="dcWaysTtl">Four ways to pay the same <span id="dcWaysPrice">$1,400,000</span></h2>
-      <p>Pick one to start. Then change anything below.</p>
+      <div class="dc-ways-txt">
+        <h2 id="dcWaysTtl">Four ways to pay the same <span id="dcWaysPrice">$1,400,000</span></h2>
+        <p>Type your own price, then pick one to start. You can change anything below.</p>
+      </div>
+      <div class="dc-ways-price"><label for="dcPriceTop">Your price</label><input type="text" id="dcPriceTop" inputmode="numeric" autocomplete="off" value="$1,400,000"></div>
     </div>
   </div>
 </section>
@@ -1845,6 +1866,10 @@ fbq('track','PageView');
             </div>
           </div>
           <p class="dc-read" id="dcRead" aria-live="polite">87% of the total is in your account on closing day. The other 13% depends on the buyer paying your note.</p>
+          <div class="dc-next">
+            <button type="button" data-jump="dcTake">Email me this deal</button>
+            <button type="button" data-jump="dcCmpCard" id="dcNextCmp">Compare two deals</button>
+          </div>
         </div>
         <figure class="dc-sum-fig" id="dcMixFig">
           <figcaption>
@@ -1876,7 +1901,7 @@ fbq('track','PageView');
         </figcaption>
         <p class="dc-empty"><span class="s-sell">Nothing is left to collect. Everything is paid on closing day.</span><span class="s-buy">Nothing is left to pay after closing.</span></p>
         <div class="dc-chart">
-          <div class="dc-ax" aria-hidden="true"><span id="dcAxTop">$50,000</span><span id="dcAxMid">$25,000</span><span>$0</span></div>
+          <div class="dc-ax" aria-hidden="true"><span id="dcAxTop">$40,000</span><span id="dcAxMid">$20,000</span><span>$0</span></div>
           <div class="dc-plot">
             <div class="dc-grid-lines" aria-hidden="true"><i></i><i></i><i></i></div>
             <div class="dc-cols" id="dcCols"></div>
@@ -1944,6 +1969,7 @@ fbq('track','PageView');
             <div class="dc-fig-ttl">Compare two deals</div>
             <div class="dc-fig-sub" id="dcCmpHint">Hold this deal, change anything in the controls, and see the two side by side.</div>
           </div>
+          <button type="button" class="dc-btn solid dc-again" data-jump="dcWaysTtl">Change the deal</button>
           <button type="button" class="dc-btn solid" id="dcPin">Hold this deal to compare</button>
         </div>
         <div class="dc-cmp" id="dcCmp" hidden>
@@ -1968,11 +1994,11 @@ fbq('track','PageView');
           </div>
           <div class="hp" aria-hidden="true"><label for="dcCompany">Company</label><input type="text" id="dcCompany" tabindex="-1" autocomplete="off"></div>
           <div id="tsDeal"></div>
-          <button type="submit" class="btn btn-red" id="dcMailBtn">Email Me This Deal</button>
-          <p class="dc-mail-note">We keep your name and contact with these numbers, and one of our advisors may follow up. We never share them. <a href="/privacy">Privacy Policy</a></p>
           <p class="dc-mail-err" id="dcMailErr" role="alert"></p>
+          <button type="submit" class="btn btn-red" id="dcMailBtn">Email Me This Deal</button>
+          <p class="dc-mail-ok" id="dcMailOk" role="status" hidden></p>
+          <p class="dc-mail-note">We keep your name and contact with these numbers, and one of our advisors may follow up. We never share them. <a href="/privacy">Privacy Policy</a></p>
         </form>
-        <p class="dc-mail-ok" id="dcMailOk" role="status" hidden></p>
         <div class="dc-actions">
           <button type="button" class="dc-btn" id="dcCopy">Copy a link to this deal</button>
           <a class="dc-btn-link s-sell" href="/contact" data-dc-send>Talk through your numbers with our team</a>
@@ -2309,7 +2335,24 @@ window.icusaPage = "dealcalc page";
     return (v < 0 && n > 0 ? "-$" : "$") + n.toLocaleString("en-US");
   }
   function monthly(v) { return (v < -49 ? "-$" : "$") + (Math.round(Math.abs(v) / 100) * 100).toLocaleString("en-US"); }   // to the nearest $100
-  function digits(el) { var n = parseInt(String(el.value).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : n; }
+  // An amount as people write it: 1,400,000 or $1,400,000.00 or 1.4M or 950k. A decimal under 100 with nothing after it means millions.
+  function digits(el) {
+    var s = String(el.value).toLowerCase().replace(/[\s$,]/g, ""), m = s.match(/^(\d+(?:\.\d+)?|\.\d+)(k|th|m)?/), n;
+    if (/^\d{1,3}(\.\d{3})+$/.test(s) && s.length > 5) n = Number(s.replace(/\./g, ""));          // 950.000, as some countries write it
+    else if (!m) n = parseInt(s.replace(/[^0-9]/g, ""), 10);
+    else {
+      n = Number(m[1]);
+      if (m[2] === "m") n *= n >= 100 ? 1e3 : 1e6; else if (m[2]) n *= 1e3; else if (m[1].indexOf(".") > -1 && n < 100) n *= 1e6;
+    }
+    return isNaN(n) ? 0 : Math.round(n);
+  }
+  function commas(el) {   // puts the commas in while they type, only when they are typing at the end of a plain number
+    var v = el.value, d = v.replace(/[^0-9]/g, "");
+    if (!d || /[^0-9$,\s]/.test(v)) return;
+    try { if (el.selectionStart !== v.length) return; } catch (err) { return; }
+    var t = "$" + Number(d.slice(0, 11)).toLocaleString("en-US");
+    if (t !== v) el.value = t;
+  }
   function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function radio(name) { var c = form.querySelector('input[name="' + name + '"]:checked'); return c ? Number(c.value) : 0; }
   function setRadio(name, v) { var c = form.querySelector('input[name="' + name + '"][value="' + v + '"]'); if (c) c.checked = true; }
@@ -2435,7 +2478,7 @@ window.icusaPage = "dealcalc page";
   function niceMax(v) {
     if (v <= 0) return 1;
     var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), m = v / p;
-    var n = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10;
+    var n = [1, 2, 2.5, 3, 4, 5, 6, 8, 10].filter(function (x) { return m <= x; })[0];
     return n * p;
   }
   // what the chart stacks, from the bottom up: for the seller what arrives, for the buyer what is paid
@@ -2651,6 +2694,7 @@ window.icusaPage = "dealcalc page";
   function drawWays(i) {
     var priceTxt = "$" + i.price.toLocaleString("en-US");
     $("dcWaysPrice").textContent = priceTxt;
+    if (document.activeElement !== $("dcPriceTop")) $("dcPriceTop").value = priceTxt;
     // the two example offers beside the headline: all cash, and the note-and-earnout structure
     // (to the dollar, so the three lines of an offer add up to its price)
     var pe = PRESETS.earnout, bNote = Math.round(i.price * pe.n / 100), bEo = Math.round(i.price * pe.o / 100), bCash = i.price - bNote - bEo;
@@ -2684,6 +2728,8 @@ window.icusaPage = "dealcalc page";
     box.hidden = !pinned;
     btn.textContent = pinned ? "Clear the held deal" : "Hold this deal to compare";
     btn.classList.toggle("held", !!pinned);
+    $("dcCmpCard").classList.toggle("holding", !!pinned);
+    $("dcNextCmp").textContent = pinned ? "See both deals" : "Compare two deals";
     $("dcCmpHint").textContent = pinned ? "Change anything in the controls. The held deal stays here beside the new one." : "Hold this deal, change anything in the controls, and see the two side by side.";
     $("dcCmpBars").hidden = buying();   // the bars show what a seller receives
     if (!pinned || !last) return;
@@ -2796,6 +2842,7 @@ window.icusaPage = "dealcalc page";
   form.addEventListener("input", function (e) {
     if (e.target.id === "dcSave" || e.target.tagName === "SELECT") return;
     if (e.target.id === "dcBuyerPay") payAuto = false;
+    if (MONEY_FIELDS[e.target.id]) commas(e.target);
     mine(e.target, true); used(e.target.id || e.target.name || "input"); render(); markPreset(); tell();
   });
   form.addEventListener("change", function (e) {
@@ -2804,6 +2851,18 @@ window.icusaPage = "dealcalc page";
     mine(e.target); render(); markPreset(); tell();
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
+  // the same price, beside the four ways to pay: what is typed there goes into the form
+  var topPrice = $("dcPriceTop");
+  topPrice.addEventListener("input", function () {
+    commas(topPrice); $("dcPrice").value = topPrice.value;
+    mine($("dcPrice"), true); used("dcPriceTop"); render(); markPreset(); tell();
+  });
+  topPrice.addEventListener("focus", function () { setTimeout(function () { try { topPrice.select(); } catch (err) {} }, 0); });
+  topPrice.addEventListener("blur", function () {
+    topPrice.value = $("dcPrice").value = "$" + clamp(digits(topPrice), MONEY_FIELDS.dcPrice[0], MONEY_FIELDS.dcPrice[1]).toLocaleString("en-US");
+    mine($("dcPrice")); render();
+  });
+  topPrice.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); topPrice.blur(); } });
   Object.keys(MONEY_FIELDS).forEach(function (id) {
     var el = $(id);
     el.addEventListener("blur", function () { el.value = "$" + clamp(digits(el), MONEY_FIELDS[id][0], MONEY_FIELDS[id][1]).toLocaleString("en-US"); if (el.dataset.seen) mine(el); render(); });
@@ -2828,6 +2887,15 @@ window.icusaPage = "dealcalc page";
     });
   });
   $("dcFlip").addEventListener("click", function () { view(buying() ? "sell" : "buy"); used("flip"); render(); markPreset(); });
+
+  /* --- from the result to the email form or the comparison, and from a held deal back to the top --- */
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-jump]");
+    if (!b) return;
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, to = $(b.dataset.jump), first = to.querySelector("input,button:not([data-jump])");
+    to.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+    if (first && window.matchMedia && window.matchMedia("(pointer: fine)").matches) first.focus({ preventScroll: true });   // on a phone this would open the keyboard over the form
+  });
 
   /* --- phone: keep the result in sight while the controls are on screen --- */
   var bar = $("dcBar");
@@ -2888,13 +2956,14 @@ window.icusaPage = "dealcalc page";
   var visit = "dc-" + T0.toString(36) + "-" + rnd(8);
 
   /* --- Cloudflare's check that this is a person. Loaded only when there is something to send. --- */
-  var token = "", widget = null, asked = false, broken = false;
+  var token = "", widget = null, asked = false, broken = false, asks = false;   // asks: Cloudflare shows a box to tick, above the button
   window.icusaDealTs = function () {
     try {
       widget = window.turnstile.render("#tsDeal", { sitekey: SITEKEY, appearance: "interaction-only",
         callback: function (t) { token = t; },
         "expired-callback": function () { token = ""; },
-        "error-callback": function () { token = ""; broken = true; return true; } });
+        "error-callback": function () { token = ""; broken = true; return true; },
+        "before-interactive-callback": function () { asks = true; }, "after-interactive-callback": function () { asks = false; } });
     } catch (err) { broken = true; }
   };
   function check() {
@@ -2914,10 +2983,12 @@ window.icusaPage = "dealcalc page";
   /* --- what goes out --- */
   var seq = 0, seen = {}, tries = 0;
   function count() { var k = JSON.stringify(D.now().i); if (!seen[k]) { seen[k] = 1; tries++; } }   // different deals looked at
+  var ALL = ["price", "earn", "terms", "fee", "debts", "pay", "cash", "rate"];
   function pack(kind) {
     var n = D.now();
     count();
-    var p = { visit_id: visit, seq: ++seq, elapsed: Date.now() - T0, company: $("dcCompany").value, side: n.side, stage: n.stage, kind: n.kind, state: n.state, own: n.own,
+    var p = { visit_id: visit, seq: ++seq, elapsed: Date.now() - T0, company: $("dcCompany").value, side: n.side, stage: n.stage, kind: n.kind, state: n.state,
+              own: kind === "deal_mail" && n.link ? ALL : n.own,   // a saved link: every figure was set by whoever saved it, as the page says
               from: n.estimate ? "estimate" : (n.link ? "link" : ""), source: window.icusaSource ? window.icusaSource() : "Website", tries: tries, deal: n.i, held: n.held };
     p[kind] = 1;
     return p;
@@ -2926,11 +2997,11 @@ window.icusaPage = "dealcalc page";
   function post(p) { return fetch(ENDPOINT, { method: "POST", body: JSON.stringify(p) }).then(function (r) { return r.json(); }); }
 
   /* --- the figures, without a name --- */
-  var timer = 0, settle = 0, dirty = false, saved = false, busy = false, sends = 0, waits = 0, fails = 0, named = false;
+  var timer = 0, settle = 0, dirty = false, saved = false, busy = false, sends = 0, waits = 0, fails = 0, named = false, mailing = false;   // mailing: "Email me this deal" is on its way, and the next check is for it
   function arm(ms) { clearTimeout(timer); timer = setTimeout(function () { save(false); }, ms); }
   function save(leaving) {
     if (!dirty || named || !box.checked || !theirs() || sends >= MOST || fails >= 3) return;
-    if (busy && !leaving) { arm(3000); return; }
+    if ((busy || mailing) && !leaving) { arm(3000); return; }
     var first = !saved && !busy;
     if (first && !token) { if (!leaving && waits++ < 8) arm(4000); return; }   // the first save of a visit carries the check
     var p = pack("deal_save");
@@ -2973,14 +3044,15 @@ window.icusaPage = "dealcalc page";
   var btn = $("dcMailBtn"), err = $("dcMailErr"), ok = $("dcMailOk"), LABEL = btn.textContent;
   var SORRY = "We could not send it just now. Please try again, or write to us at info@ic-usa.com.";
   function stop(msg, el) {
-    btn.disabled = false; btn.textContent = LABEL; err.textContent = msg;
+    mailing = btn.disabled = false; btn.textContent = LABEL; err.textContent = msg;
     if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); }
   }
-  function whenChecked(go) {   // the check usually finishes in a second or two; give it twelve
+  function whenChecked(go) {   // the check usually finishes in a second or two; give it twelve, or two minutes when there is a box to tick
     var n = 0;
     (function look() {
-      if (token) return go(useToken());
-      if ((broken && n > 3) || n++ > 40) return go("");
+      if (token) { btn.textContent = "Sending\u2026"; return go(useToken()); }
+      if ((broken && n > 3) || n++ > (asks ? 400 : 40)) return go("");
+      btn.textContent = asks ? "Tick the box above to send" : "Sending\u2026";
       setTimeout(look, 300);
     })();
   }
@@ -2995,7 +3067,8 @@ window.icusaPage = "dealcalc page";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) return stop("Please check the email address.", email);
     if (digits && digits.length < 10) return stop("Please check the phone number, or leave it blank.", phone);
     if (!theirs() && !D.now().link) return stop("The price and the earnings are still our example. Enter one of your own first.");
-    btn.disabled = true; btn.textContent = "Sending\u2026";
+    if (window.matchMedia && !window.matchMedia("(pointer: fine)").matches && document.activeElement) document.activeElement.blur();   // on a phone: put the keyboard away, so the answer under the button can be seen
+    mailing = btn.disabled = true; btn.textContent = "Sending\u2026";
     check();
     whenChecked(function (t) {
       if (!t) return stop("Our security check did not load in this browser. You can copy the link below to keep this deal, or write to us at info@ic-usa.com.");
@@ -3003,7 +3076,7 @@ window.icusaPage = "dealcalc page";
       p.fname = name.value.trim(); p.email = to; p.phone = phone.value.trim(); p["cf-turnstile-response"] = t;
       post(p).then(function (j) {
         if (!j || !j.ok) return stop((j && j.error) || SORRY);
-        btn.disabled = false; btn.textContent = LABEL;
+        mailing = btn.disabled = false; btn.textContent = LABEL;
         named = true; dirty = false; clearTimeout(timer);
         ok.textContent = "Sent to " + to + ". It can take a minute or two to arrive. If you change the numbers, send it again to get the new version.";
         ok.hidden = false;
