@@ -850,6 +850,17 @@ fbq('track','PageView');
   .est .r-call .err{margin:8px 0 0}
   .est .r-call .err:empty{display:none}
   @media (max-width:420px){ .est .r-call-row{flex-direction:column} .est .r-call-row .est-btn{width:100%} }
+  /* deal calculator offer on the estimate's result screen */
+  .est .r-deal{margin:0 0 22px;padding:18px 20px 20px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;background:var(--paper)}
+  .est .r-deal[hidden]{display:none}
+  .est .refined + .r-deal{margin-top:22px}
+  .est .r-deal .r-deal-k{margin:0 0 4px;font:700 .72rem var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#7A5E14}
+  .est .r-deal h3{margin:0 0 8px;font:700 1.15rem/1.3 var(--sans);color:var(--navy)}
+  .est .r-deal p{margin:0 0 8px;font:400 .95rem/1.55 var(--sans);color:var(--ink-soft)}
+  .est .r-deal .r-deal-q{font-weight:700;color:var(--navy)}
+  .est .r-deal .r-deal-btn{min-height:48px;margin-top:6px;padding:10px 20px;font-size:1rem;background:var(--navy);color:var(--white)}
+  .est .r-deal .r-deal-btn:hover{background:var(--navy-900)}
+  @media (max-width:680px){.est .r-deal .r-deal-btn{width:100%}}
 </style>
 </head>
 <body class="page-landing">
@@ -1950,7 +1961,7 @@ function renderResult(a, r, sendFailed, again){   // again (v17): {ok, emailed, 
 
   if (r.ok) {
     $("rRange").textContent = short(r.lo) + " – " + short(r.hi);
-    $("rMid").textContent = "Midpoint about " + short(r.mid) + ", or roughly " + fx(r.lo / r.sde) + " to " + fx(r.hi / r.sde) + " your yearly earnings.";
+    if (window.icusaDealOffer) window.icusaDealOffer(r); $("rMid").textContent = "Midpoint about " + short(r.mid) + ", or roughly " + fx(r.lo / r.sde) + " to " + fx(r.hi / r.sde) + " your yearly earnings.";
     $("rHow").hidden = false;
     r.notes.forEach(function(n){ if (!n.prop) notes.appendChild(el("li", null, n.text)); });
 
@@ -1981,7 +1992,7 @@ function renderResult(a, r, sendFailed, again){   // again (v17): {ok, emailed, 
     });
     $("rFinal").textContent = short(r.lo) + " – " + short(r.hi);
   } else {
-    $("rRange").textContent = "Let’s look at this together";
+    if (window.icusaDealOffer) window.icusaDealOffer(null); $("rRange").textContent = "Let’s look at this together";
     $("rMid").textContent = "Net income plus what the business pays you comes to " + money(r.sde) + ". Without owner earnings, buyers usually value a business on its equipment, customer contracts or a turnaround plan instead of a multiple of earnings. An advisor can walk you through those options at no cost.";
     $("rHow").hidden = true;
   }
@@ -2214,6 +2225,7 @@ function refineRender(o){
   } else {
     var ph2 = el("p", "r-phone"); ph2.appendChild(document.createTextNode("Questions about these? Reply to your report email or call ")); var pa2 = el("a", null, "(561) 765-2303"); pa2.href = "tel:+15617652303"; ph2.appendChild(pa2); cta.appendChild(ph2);
   }
+  if (window.icusaDealOffer) window.icusaDealOffer(o, true);
   $("rRefine").hidden = true; $("rRefined").hidden = false;
   try { $("rfRange").focus({preventScroll:true}); } catch (e) { $("rfRange").focus(); }
   $("rRefined").scrollIntoView({behavior:reduceMotion ? "auto" : "smooth", block:"start"});
@@ -2389,5 +2401,32 @@ $("estRestart").addEventListener("click", function(){
   };
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=icusaTsReady" async defer></script>
+<script>
+/* Deal calculator: after a value estimate, offer the calculator opened with the owner's own midpoint and earnings.
+   One card. It sits under the first range, below the call offer. When the owner refines, it moves under the refined range and
+   carries the refined midpoint and earnings instead. Trying other numbers puts it back under the new first range.
+   The two numbers wait in this browser's own storage for up to two hours. They are never put in a link or an
+   address, so nothing that watches clicks or page addresses sees them. */
+window.icusaDealOffer = function (r, refined) {
+  try {
+    var box = document.getElementById("rDeal");
+    if (!r || !r.ok || !(r.mid > 0)) { if (box) box.hidden = true; try { localStorage.removeItem("icusaDealFrom"); } catch (e1) {} return; }
+    var after = document.getElementById(refined ? "rRefined" : "rTry"); if (!after) return;
+    if (!box) {
+      box = document.createElement("div"); box.className = "r-deal"; box.id = "rDeal";
+      box.innerHTML = '<p class="r-deal-k">Next step</p>' +
+        '<h3>See what a sale at this price could pay you</h3>' +
+        '<p>Our deal calculator opens with your <span id="rDealWhich"></span>. Change how the price is paid (cash, a seller note, an earnout) and see what reaches you on closing day, and whether a buyer\u2019s bank would finance it.</p>' +
+        '<p class="r-deal-q">Like this estimate, it is only as good as the numbers that go in.</p>' +
+        '<a class="est-btn r-deal-btn" href="/deal-calculator" target="_blank" rel="noopener">Open the Deal Calculator</a>';
+    }
+    box.querySelector("#rDealWhich").textContent = refined ? "refined midpoint and earnings" : "midpoint and your earnings";
+    if (after.nextSibling !== box) after.parentNode.insertBefore(box, after.nextSibling);
+    var p = Math.round(r.mid / 5000) * 5000, e = Math.round(r.sde / 1000) * 1000;
+    try { localStorage.setItem("icusaDealFrom", JSON.stringify({ p: p, e: e, t: Date.now() })); } catch (e2) {}
+    box.hidden = false;
+  } catch (err) {}
+};
+</script>
 </body>
 </html>
